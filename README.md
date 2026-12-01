@@ -2,22 +2,21 @@
 
 **Participant:** Apiluck Noppkun (Bruce) · [@banh0001](https://github.com/banh0001)
 
-**Hardware:** D-Robotics RDK X5 · Orbbec Astra Pro HD camera · 
-2D LiDAR 4WD 
+**Hardware:** D-Robotics RDK X5 · Orbbec Astra Pro HD camera · RPLidar A1 2D LiDAR · ESP32 (micro-ROS) · 4-wheel mecanum base
 
 **Challenge:** [Robotics Dream Keeper Challenge 2026 Winter](https://github.com/D-Robotics/Robotics-Dream-Keeper-Challenge-Winter)
 
 My journey on D-Robotics RDK X5 — from first boot to an on-device AI robot.
 
-**Project:** Service Robot Kit for Autonomous Navigation on RDK X5
+**Project:** Service Robot Kit for Autonomous Navigation on RDK X5 — **LULU (ลูลู่)**, a Thai voice-controlled mecanum robot
 
 ## Progress
 
 | Stage | Window | Status | Details |
 | --- | --- | --- | --- |
 | Stage 1 — Ignite | Nov 1–10, 2026 | ✅ Completed | [`stage1-ignite/`](stage1-ignite/) |
-| Stage 2 — Build | Nov 11–26, 2026 | ⏳ Planned | Service Robot Kit for Autonomous Navigation (proposal coming) |
-| Stage 3 — Launch | Nov 27 – Dec 15, 2026 | ⏳ Planned | — |
+| Stage 2 — Build | Nov 11–26, 2026 | ✅ Completed | [`stage2-build/`](stage2-build/) · entry document: [PROPOSAL.md](stage2-build/PROPOSAL.md) |
+| Stage 3 — Launch | Nov 27 – Dec 15, 2026 | 🔄 In progress | Demo on 2026-12-10 · plan: [ROADMAP.md](stage2-build/ROADMAP.md) |
 
 ---
 
@@ -56,17 +55,36 @@ timeout 20 python3 -u /root/evidence/yolo_headless.py
 
 ---
 
+## Stage 2 — Build: Design Your Own Intelligent Robot
+
+LULU is an indoor 4-wheel mecanum robot that you control by speaking Thai into your own phone browser (no app). It can drive on command, go to named places on a saved map with Nav2, and say what it sees and how far away it is. YOLO11n runs on the RDK X5 BPU (measured 9.6 FPS, 26–35 ms/frame), and each detection is fused with the LiDAR scan. An ESP32 with micro-ROS runs mecanum IK and 4× PID at 50 Hz. Nav2, SLAM Toolbox and the voice/web stack run on a host PC, and Thai ASR + LLM use the Typhoon API with an offline keyword fallback.
+
+| Challenge | Document |
+| --- | --- |
+| 1. Concept & Application Design | [CONCEPT.md](stage2-build/docs/CONCEPT.md) — scenario, users, core AI, innovation, 12 measurable goals |
+| 2. AI System Architecture | [ARCHITECTURE.md](stage2-build/docs/ARCHITECTURE.md) — system flow, module design, compute allocation, ROS 2 graph, core-affinity table |
+| 3. Engineering Plan | [BOM.md](stage2-build/docs/BOM.md) · [ROADMAP.md](stage2-build/ROADMAP.md) · [RISKS.md](stage2-build/docs/RISKS.md) · [PROJECT_STRUCTURE.md](stage2-build/docs/PROJECT_STRUCTURE.md) |
+
+### System flow
+![LULU system flow](stage2-build/docs/images/system_flow.png)
+
+---
+
 ## Hardware
 
 | Item | Details |
 | --- | --- |
 | Board | D-Robotics RDK X5 (8× Cortex-A55, 10 TOPS BPU) |
-| OS | RDK OS 3.5.0, Ubuntu 22.04 |
+| OS | RDK OS 3.5.0, Ubuntu 22.04 · ROS 2 Jazzy in Docker |
 | Storage | 64 GB microSD |
-| Power | USB Type-C 5V/5A adapter |
-| Camera | Orbbec Astra Pro HD (RGB stream used in Stage 1) |
-| LiDAR | 2D LiDAR (for Stage 2–3 navigation) |
-| Host PC | Windows 11 + RDK Studio |
+| Camera | Orbbec Astra Pro HD (RGB stream → YOLO11n on BPU) |
+| LiDAR | Slamtec RPLidar A1 (SLAM, Nav2, distance fusion) |
+| Low-level controller | ESP32 + micro-ROS · MPU6050 IMU |
+| Drive | 4× IG32E-100K gear motors with encoders · 4× Cytron MD10C · 100 mm mecanum wheels |
+| Power | 2× Li-ion 12 V packs · 12 V → 5 V / 5 A buck for the RDK X5 |
+| Host PC | Ubuntu 24.04 + ROS 2 Jazzy (Nav2, SLAM, voice/web) · Windows 11 + RDK Studio for flashing |
+
+Full list with suppliers and prices: [stage2-build/docs/BOM.md](stage2-build/docs/BOM.md)
 
 ## Repository layout
 
@@ -74,11 +92,17 @@ timeout 20 python3 -u /root/evidence/yolo_headless.py
 .
 ├── README.md            # this page
 ├── LICENSE
-└── stage1-ignite/
-    ├── README.md        # full Stage 1 guide
-    ├── images/          # Screenshot A, B, C
-    ├── evidence/        # logs and raw images from the board
-    └── scripts/         # camera capture script
+├── stage1-ignite/
+│   ├── README.md        # full Stage 1 guide
+│   ├── images/          # Screenshot A, B, C
+│   ├── evidence/        # logs and raw images from the board
+│   └── scripts/         # camera capture script
+└── stage2-build/
+    ├── README.md        # Stage 2 index
+    ├── PROPOSAL.md      # entry document (Challenges 1–3)
+    ├── ROADMAP.md       # daily plan to the Stage 3 demo
+    ├── docs/            # CONCEPT, ARCHITECTURE, BOM, RISKS, PROJECT_STRUCTURE, images/
+    └── projects/        # showcase file for the challenge PR
 ```
 
 ## Links
@@ -86,6 +110,7 @@ timeout 20 python3 -u /root/evidence/yolo_headless.py
 - Video Stage 1 in YouTube : [link_Here](https://www.youtube.com/watch?v=c4Peek3lHeY)
 - Discord Stage 1 check-in: [personal thread_Here](https://discord.com/channels/1300358874280230994/1563152274644144208)
 - Showcase PR: [#Here](https://github.com/D-Robotics/Robotics-Dream-Keeper-Challenge-Winter/pull/3)
+- Stage 2 proposal: [stage2-build/PROPOSAL.md](stage2-build/PROPOSAL.md)
 
 ## License
 
