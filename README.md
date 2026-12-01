@@ -3,7 +3,7 @@
 **Participant:** Apiluck Noppkun (Bruce) · [@banh0001](https://github.com/banh0001)
 
 **Hardware:** D-Robotics RDK X5 · Orbbec Astra Pro HD camera · 
-2D LiDAR 2WD 
+2D LiDAR 4WD 
 
 **Challenge:** [Robotics Dream Keeper Challenge 2026 Winter](https://github.com/D-Robotics/Robotics-Dream-Keeper-Challenge-Winter)
 
