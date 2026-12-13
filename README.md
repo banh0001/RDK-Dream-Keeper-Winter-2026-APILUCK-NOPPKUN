@@ -16,7 +16,7 @@ My journey on D-Robotics RDK X5 — from first boot to an on-device AI robot.
 | --- | --- | --- | --- |
 | Stage 1 — Ignite | Nov 1–10, 2026 | ✅ Completed | [`stage1-ignite/`](stage1-ignite/) |
 | Stage 2 — Build | Nov 11–26, 2026 | ✅ Completed | [`stage2-build/`](stage2-build/) · entry document: [PROPOSAL.md](stage2-build/PROPOSAL.md) |
-| Stage 3 — Launch | Nov 27 – Dec 15, 2026 | 🔄 In progress | [`stage3-launch/`](stage3-launch/) · [demo video](https://youtu.be/MUv2hgpNYK8) · [BPU vs CPU video](https://www.youtube.com/watch?v=uJ1b2kp6LsA) |
+| Stage 3 — Launch | Nov 27 – Dec 15, 2026 | ✅ Completed | [`stage3-launch/`](stage3-launch/) · [demo video](https://youtu.be/MUv2hgpNYK8) · [BPU vs CPU video](https://www.youtube.com/watch?v=uJ1b2kp6LsA) |
 
 ---
 
@@ -70,6 +70,31 @@ LULU is an indoor 4-wheel mecanum robot that you control by speaking Thai into y
 
 ---
 
+## Stage 3 — Launch: LULU on the real robot
+
+LULU now runs end to end on the real robot. You talk to it from a phone browser in Thai, English or Chinese. It builds a map with SLAM, says what it sees and how far away each thing is, follows a person, and **drives itself to an object it has seen** ("ไปหาเก้าอี้", go to the chair). YOLO11n runs on the RDK X5 BPU at **18.9 FPS / 23.5 ms**, which is the camera's frame-rate limit. The same frames on the 8-core CPU run at 2.3 FPS with 100 % CPU.
+
+🎬 **Demo video:** https://youtu.be/MUv2hgpNYK8 · ⚡ **BPU vs CPU video:** https://www.youtube.com/watch?v=uJ1b2kp6LsA
+
+| Deliverable | Where |
+| --- | --- |
+| Source code + Quick Start (clone, build, launch, stop, recovery) | [stage3-launch/README.md](stage3-launch/README.md) |
+| Install guides | [RDK X5](stage3-launch/docs/INSTALL_RDK.md) · [PC](stage3-launch/docs/INSTALL_PC.md) · [ESP32 firmware](stage3-launch/docs/FIRMWARE_ESP32.md) |
+| Technical docs | [Architecture](stage3-launch/docs/ARCHITECTURE.md) · [Interfaces](stage3-launch/docs/INTERFACES.md) · [Calibration](stage3-launch/docs/CALIBRATION.md) · [Safety](stage3-launch/docs/SAFETY.md) · [Known issues & recovery](stage3-launch/docs/KNOWN_ISSUES_RECOVERY.md) |
+| Benchmark + results (goals G1–G12) | [RESULTS.md](stage3-launch/docs/RESULTS.md) · [evidence/](stage3-launch/evidence/) |
+| Plan vs actual · lessons learned | [PLAN_VS_ACTUAL.md](stage3-launch/docs/PLAN_VS_ACTUAL.md) · [LESSONS_LEARNED.md](stage3-launch/docs/LESSONS_LEARNED.md) |
+
+| Key result | Value |
+| --- | --- |
+| YOLO11n INT8 on the BPU (live / `hrt_model_exec`) | 18.9 FPS, 23.5 ms / 112.7 FPS, 8.86 ms |
+| RDK X5 with the full robot stack | 34 % CPU, 68–70 °C |
+| LiDAR object distance error | 1–2 cm |
+| Thai command recognition | 14/15 |
+| Voice navigation to an object | 7/9 trials reached the target; the other 2 were stopped by the operator |
+| Goals met | 10 of 12 (G6 LLM latency not met; G8 short of 10 trials) |
+
+---
+
 ## Hardware
 
 | Item | Details |
@@ -97,22 +122,32 @@ Full list with suppliers and prices: [stage2-build/docs/BOM.md](stage2-build/doc
 │   ├── images/          # Screenshot A, B, C
 │   ├── evidence/        # logs and raw images from the board
 │   └── scripts/         # camera capture script
-└── stage2-build/
-    ├── README.md        # Stage 2 index
-    ├── PROPOSAL.md      # entry document (Challenges 1–3)
-    ├── ROADMAP.md       # daily plan to the Stage 3 demo
-    ├── docs/            # CONCEPT, ARCHITECTURE, BOM, RISKS, PROJECT_STRUCTURE, images/
-    └── projects/        # showcase file for the challenge PR
+├── stage2-build/
+│   ├── README.md        # Stage 2 index
+│   ├── PROPOSAL.md      # entry document (Challenges 1–3)
+│   ├── ROADMAP.md       # daily plan to the Stage 3 demo
+│   ├── docs/            # CONCEPT, ARCHITECTURE, BOM, RISKS, PROJECT_STRUCTURE, images/
+│   └── projects/        # showcase file for the challenge PR
+└── stage3-launch/
+    ├── README.md        # Stage 3 index + Quick Start
+    ├── banhrdk/         # PC: voice_control ROS 2 package + simulator
+    ├── lulugang/        # RDK X5 + PC: robot description, bringup, EKF, Nav2/SLAM, BPU YOLO, yolo_compare
+    ├── firmware/        # ESP32 micro-ROS base firmware
+    ├── docs/            # install, usage, interfaces, calibration, safety, results …
+    └── evidence/        # benchmark data and screenshots
 ```
 
 ## Links
 
 - Video Stage 1 in YouTube : [link_Here](https://www.youtube.com/watch?v=c4Peek3lHeY)
 - Discord Stage 1 check-in: [personal thread_Here](https://discord.com/channels/1300358874280230994/1563152274644144208)
-- Showcase PR: [#Here](https://github.com/D-Robotics/Robotics-Dream-Keeper-Challenge-Winter/pull/3)
+- Showcase PR: [#Here](https://github.com/D-Robotics/Robotics-Dream-Keeper-Challenge-Winter/pull/3) (Stage 1) · [#27](https://github.com/D-Robotics/Robotics-Dream-Keeper-Challenge-Winter/pull/27) (Stage 2)
 - Stage 2 proposal: [stage2-build/PROPOSAL.md](stage2-build/PROPOSAL.md)
+- Stage 3 demo video: [YouTube](https://youtu.be/MUv2hgpNYK8) · BPU vs CPU video: [YouTube](https://www.youtube.com/watch?v=uJ1b2kp6LsA)
+- Stage 3 showcase PR: [#30](https://github.com/D-Robotics/Robotics-Dream-Keeper-Challenge-Winter/pull/30)
 
 ## License
 
 My own files are released under the [MIT License](LICENSE).
 D-Robotics sample code and models are referenced, not redistributed, and remain under their original licenses.
+In `stage3-launch/`, the ESP32 firmware adapted from linorobot2_hardware and five xacro macros are Apache-2.0. See [stage3-launch/THIRD_PARTY_NOTICES.md](stage3-launch/THIRD_PARTY_NOTICES.md).
