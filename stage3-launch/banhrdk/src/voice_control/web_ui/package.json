@@ -1,0 +1,23 @@
+{
+  "name": "luna-voice-ui",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@fontsource/noto-sans-thai": "5.1.1",
+    "roslib": "1.4.1",
+    "three": "0.170.0",
+    "uplot": "^1.6.31",
+    "urdf-loader": "0.12.3"
+  },
+  "devDependencies": {
+    "@types/three": "0.170.0",
+    "typescript": "5.6.3",
+    "vite": "5.4.11"
+  }
+}

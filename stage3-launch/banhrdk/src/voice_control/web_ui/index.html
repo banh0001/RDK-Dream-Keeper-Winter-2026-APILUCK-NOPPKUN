@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+  <meta name="theme-color" content="#070d1c" />
+  <title>LUNA MECANUM · สั่งด้วยเสียง</title>
+</head>
+<body>
+  <div id="app">
+    <div id="viewport" aria-label="โลกจำลอง 3 มิติ"></div>
+
+    <header class="hero">
+      <div class="live"><span class="dot"></span>LIVE · สั่งด้วยเสียงภาษาไทย</div>
+      <h1>หุ่น LUNA MECANUM<br /><span>ในโลกจำลอง</span></h1>
+      <div class="chips">
+        <span class="chip" id="mode-chip">กำลังเชื่อมต่อ…</span>
+        <span class="chip" id="conn-chip">เสียง: —</span>
+        <span class="chip warn" id="model-chip">โมเดล: กำลังโหลด</span>
+        <button class="chip chip-btn" id="lidar-chip" title="ซ่อน/แสดงไลดาร์ (คีย์ L)">LiDAR: —</button>
+        <button class="chip chip-btn" id="rdk-chip" title="สถานะบอร์ด RDK X5 (คีย์ R)">RDK: —</button>
+      </div>
+    </header>
+
+    <section class="camera" id="camera" aria-label="กล้องหุ่น">
+      <header class="cam-head">
+        <span class="cam-dot" id="cam-dot"></span>
+        <b>กล้องหุ่น</b>
+        <span class="cam-meta" id="cam-meta">—</span>
+        <button class="cam-btn yolo" id="cam-yolo" title="ตรวจจับวัตถุด้วย YOLO (คีย์ Y)">YOLO</button>
+        <button class="cam-btn" id="cam-toggle" title="ซ่อน/แสดงกล้อง">ซ่อน</button>
+      </header>
+      <div class="cam-view" id="cam-view" title="แตะเพื่อขยาย/ย่อ">
+        <img id="cam-img" alt="ภาพจากกล้องหุ่น" decoding="async" />
+        <canvas id="cam-boxes"></canvas>
+        <div class="cam-empty" id="cam-empty">กำลังรอภาพจากกล้อง…</div>
+      </div>
+      <div class="cam-dets" id="cam-dets" hidden></div>
+    </section>
+
+    <div class="caption" id="caption">โมเดล LUNA MECANUM · robot_description</div>
+
+    <button id="stop-top" class="stop-top" aria-label="หยุด">■ หยุด</button>
+
+    <aside class="panel" id="panel">
+      <nav class="tabs" role="tablist">
+        <button role="tab" data-tab="voice" class="on">🎤 สั่งด้วยเสียง</button>
+        <button role="tab" data-tab="nav">🗺 แผนที่ · นำทาง <span class="tab-dot" id="nav-dot"></span></button>
+        <button role="tab" data-tab="rdk">🧠 RDK X5 <span class="tab-dot" id="rdk-dot"></span></button>
+        <a class="tab-link" href="/analyzer" target="_blank" rel="noopener" title="Data Analyzer: กราฟเรียลไทม์ · เล่น bag ย้อนหลัง · export CSV/MATLAB">📊 ข้อมูล</a>
+      </nav>
+      <div id="tab-voice">
+      <div class="mic-row">
+        <button id="mic" class="mic" aria-label="กดค้างเพื่อพูด">
+          <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="currentColor" d="M12 14a3 3 0 0 0 3-3V5a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2Z"/></svg>
+        </button>
+        <div class="wave-wrap">
+          <canvas id="wave" width="480" height="96"></canvas>
+          <div class="hint" id="hint">กดค้างปุ่มไมค์ (หรือ Space) แล้วพูด</div>
+        </div>
+      </div>
+
+      <section class="field">
+        <div class="lbl">ได้ยินว่า</div>
+        <p class="heard" id="heard">—</p>
+      </section>
+
+      <section class="field">
+        <div class="lbl">คำสั่ง</div>
+        <div class="intent-row">
+          <span class="intent" id="intent">—</span>
+          <span class="src" id="intent-src" hidden></span>
+        </div>
+      </section>
+
+      <section class="field">
+        <div class="lbl">หุ่นตอบ</div>
+        <p class="reply" id="reply">—</p>
+        <div class="tts-src" id="tts-src" hidden></div>
+        <div class="progress"><div id="bar"></div></div>
+        <div class="sub" id="motion"></div>
+      </section>
+
+      <ol class="stepper" id="stepper">
+        <li data-step="audio"><i>🎤</i><span>เสียง</span></li>
+        <li data-step="text"><i>📝</i><span>ข้อความ</span></li>
+        <li data-step="intent"><i>🧠</i><span>เข้าใจคำสั่ง</span></li>
+        <li data-step="motion"><i>🦾</i><span>ท่าทาง</span></li>
+      </ol>
+
+      <form class="type-row" id="type-form" autocomplete="off">
+        <input id="type-input" placeholder="หรือพิมพ์คำสั่ง เช่น หมุนขวา 45 องศา" enterkeyhint="send" />
+        <button type="submit">ส่ง</button>
+      </form>
+
+      <footer class="panel-foot">
+        <span>Typhoon ASR · keyword → <b>Qwen3-4B</b> (Ollama)</span>
+        <div class="lang-pick" id="lang-pick" role="group" aria-label="ภาษาที่พูดกับหุ่น">
+          <button type="button" data-lang="th" class="on">ไทย</button><button type="button" data-lang="en">EN</button><button type="button" data-lang="zh">中文</button>
+        </div>
+        <label class="tts"><input type="checkbox" id="tts" checked /> 🔊 พูดตอบ</label>
+      </footer>
+      </div>
+
+      <div id="tab-nav" class="navtab" hidden>
+        <div class="nav-status">
+          <span class="nav-badge" id="nav-badge">ไม่เชื่อมต่อ</span>
+          <span class="nav-map" id="nav-mapname"></span>
+        </div>
+        <p class="nav-msg" id="nav-msg">รอ nav_node…</p>
+
+        <div class="seg" id="nav-modes">
+          <button data-mode="idle">ปิด</button>
+          <button data-mode="mapping">🛰 สร้างแผนที่</button>
+          <button data-mode="navigation">🧭 นำทาง</button>
+        </div>
+
+        <div class="nav-row" id="nav-map-row">
+          <select id="nav-map" aria-label="เลือกแผนที่"></select>
+          <button id="nav-map-del" class="icon" title="ลบแผนที่นี้">🗑</button>
+        </div>
+        <form class="nav-row" id="nav-save-form" autocomplete="off" hidden>
+          <input id="nav-save-name" placeholder="ชื่อแผนที่ เช่น ห้องแล็บ" maxlength="40" />
+          <button type="submit">💾 บันทึกแผนที่</button>
+        </form>
+
+        <div class="tools">
+          <button id="tool-goal" class="tool"><span>📍 ตั้งเป้าหมาย</span><kbd>G</kbd></button>
+          <button id="tool-pose" class="tool"><span>🎯 ตั้งตำแหน่งหุ่น</span><kbd>P</kbd></button>
+          <button id="tool-wp" class="tool"><span>➕ ปักจุดบนแผนที่</span></button>
+          <button id="nav-cancel" class="tool stop"><span>■ ยกเลิกเป้าหมาย</span></button>
+        </div>
+        <div class="tool-hint" id="tool-hint"></div>
+
+        <div class="goal-box" id="goal-box" hidden>
+          <div class="goal-head"><b id="goal-name">เป้าหมาย</b><span id="goal-meta"></span></div>
+          <div class="progress"><div id="goal-bar"></div></div>
+        </div>
+
+        <div class="lbl">จุดที่บันทึก</div>
+        <ul class="wps" id="wps"></ul>
+        <form class="nav-row" id="wp-form" autocomplete="off">
+          <input id="wp-name" placeholder="ชื่อจุด เช่น ห้องครัว" maxlength="40" />
+          <button type="submit">บันทึกตำแหน่งหุ่น</button>
+        </form>
+
+        <div class="lbl obj-head">
+          <span>วัตถุที่กล้องจำได้ <span class="obj-live" id="obj-live"></span></span>
+          <label class="obj-toggle"><input type="checkbox" id="obj-enable" checked /> จำวัตถุ</label>
+        </div>
+        <ul class="wps objs" id="objs"></ul>
+
+        <div class="layers">
+          <label><input type="checkbox" id="layer-map" checked /> แผนที่</label>
+          <label><input type="checkbox" id="layer-cost" /> costmap</label>
+          <label><input type="checkbox" id="layer-path" checked /> เส้นทาง</label>
+          <button id="view-top" class="chip chip-btn" title="มุมมองจากด้านบน (คีย์ T)">มุมบน ⤓</button>
+        </div>
+      </div>
+
+      <div id="tab-rdk" class="rdktab stale" hidden>
+        <p class="rdk-host" id="rdk-host">รอ /rdk/status…</p>
+        <div class="rdk-grid">
+          <div class="rdk-stat"><div class="k">CPU</div><div class="v" id="rdk-cpu">—</div><div class="s" id="rdk-cpu-sub"></div><canvas id="rdk-cpu-spark"></canvas></div>
+          <div class="rdk-stat"><div class="k">BPU (NPU)</div><div class="v" id="rdk-bpu">—</div><div class="s" id="rdk-bpu-sub"></div><canvas id="rdk-bpu-spark"></canvas></div>
+          <div class="rdk-stat"><div class="k">YOLO fps</div><div class="v" id="rdk-fps">—</div><div class="s" id="rdk-fps-sub"></div><canvas id="rdk-fps-spark"></canvas></div>
+          <div class="rdk-stat"><div class="k">อุณหภูมิ CPU</div><div class="v" id="rdk-temp">—</div><div class="s" id="rdk-temp-sub"></div><canvas id="rdk-temp-spark"></canvas></div>
+        </div>
+        <div class="lbl">CPU แต่ละคอร์ <span class="rdk-load">load <b id="rdk-load">—</b></span></div>
+        <div class="rdk-cores" id="rdk-cores"></div>
+        <div class="lbl">RAM <span class="rdk-load" id="rdk-mem">—</span></div>
+        <div class="progress"><div id="rdk-mem-bar"></div></div>
+        <div class="lbl">YOLO บน BPU เห็น <span class="rdk-load" id="rdk-model"></span></div>
+        <div class="rdk-objs cam-dets" id="rdk-objs"></div>
+        <div class="lbl">ข้อมูลเซนเซอร์ที่บอร์ดส่ง</div>
+        <ul class="rdk-topics" id="rdk-topics"></ul>
+        <p class="rdk-note">กราฟย้อนหลัง 60 วินาที · อัปเดตทุก 1 วินาทีจาก <code>rdk_monitor.py</code> บนบอร์ด</p>
+      </div>
+    </aside>
+
+    <nav class="quickbar" id="quickbar" aria-label="คำสั่งลัด"></nav>
+
+    <button id="ptt" class="ptt" aria-label="กดค้างเพื่อพูด">
+      <svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path fill="currentColor" d="M12 14a3 3 0 0 0 3-3V5a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2Z"/></svg>
+      <span>กดค้างเพื่อพูด</span>
+    </button>
+  </div>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

@@ -1,0 +1,38 @@
+# ติดตั้งใน venv ที่สร้างด้วย --system-site-packages (เพื่อให้เห็น rclpy ของ ROS)
+#   /usr/bin/python3 -m venv --system-site-packages ~/banhrdk/.venv
+#   source ~/banhrdk/.venv/bin/activate
+#   pip install --extra-index-url https://download.pytorch.org/whl/cpu -r requirements.txt
+#
+# เครื่องที่ไม่มี NVIDIA GPU ใช้ torch แบบ CPU (ล้อ +cpu เล็กกว่ามาก)
+
+# web_server
+aiohttp>=3.9
+
+# intent_node (Ollama HTTP API)
+requests>=2.31
+# intent_node โหมดคุยแบบ AI (Claude API)
+anthropic>=2.14
+
+# asr_node: typhoon-ai/typhoon-asr-realtime (NeMo FastConformer-Transducer)
+torch>=2.3
+torchaudio>=2.3
+nemo_toolkit[asr]>=2.2
+librosa
+coverage>=7.6   # numba (ของ librosa) ใช้กับ python3-coverage เก่าของ Ubuntu ไม่ได้
+soundfile
+
+# asr_node fallback: typhoon-ai/typhoon-whisper-turbo
+transformers>=4.45
+accelerate
+
+# yolo_node: ตรวจจับวัตถุ (สัญญาอนุญาต AGPL-3.0)
+ultralytics
+torchvision
+
+# tts_node: facebook/mms-tts-tha ใช้ transformers (มีแล้วด้านบน); engine gtts ใช้ gTTS
+gTTS
+
+numpy<2        # ROS Jazzy (cv_bridge ฯลฯ) build กับ numpy 1.x
+pyarrow<20     # pyarrow >= 20 ต้องใช้ numpy 2
+filelock>=3.16 # python3-filelock ของ Ubuntu เก่าเกินสำหรับ huggingface_hub
+pyyaml

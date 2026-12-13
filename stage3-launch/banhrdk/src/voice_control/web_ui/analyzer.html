@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#070d1c" />
+  <title>Data Analyzer · หุ่น LUNA</title>
+</head>
+<body>
+  <div id="an">
+    <header class="an-top">
+      <a class="back" href="/" title="กลับหน้าหุ่น">←</a>
+      <h1>📊 Data Analyzer</h1>
+      <span class="src-label" id="src-label">—</span>
+      <div class="top-tools">
+        <select id="layout" title="จำนวนคอลัมน์">
+          <option value="1">1 คอลัมน์</option><option value="2" selected>2 คอลัมน์</option><option value="3">3 คอลัมน์</option>
+        </select>
+        <div class="dd">
+          <button id="add-btn">＋ เพิ่มแผง</button>
+          <div class="dd-menu" id="add-menu"></div>
+        </div>
+        <button id="export-btn">⬇ Export</button>
+        <button id="report-btn" title="รวมทุกกราฟเป็นรูปเดียว (พื้นขาว)">🖼 รายงาน PNG</button>
+        <button id="help-btn" title="คีย์ลัด">?</button>
+      </div>
+    </header>
+
+    <aside class="an-side" id="side">
+      <div class="side-sec">
+        <div class="side-row">
+          <button id="live-btn" class="live-btn">● LIVE</button>
+          <button id="refresh-bags" title="ค้นหา bag ใหม่">⟳</button>
+        </div>
+        <input id="bag-filter" class="side-in" placeholder="ค้นหาไฟล์ bag…" />
+        <div class="bag-list" id="bag-list"></div>
+      </div>
+
+      <div class="side-sec rec" id="rec-box">
+        <div class="side-head">⏺ อัดข้อมูล (rosbag)</div>
+        <input id="rec-name" class="side-in" placeholder="ชื่อการทดลอง เช่น MoveX_1m" maxlength="60" />
+        <select id="rec-mode" class="side-in">
+          <option value="noimg">ทุก topic ยกเว้นภาพ (แนะนำ)</option>
+          <option value="all">ทุก topic (รวมภาพ ไฟล์ใหญ่)</option>
+          <option value="sel">เฉพาะ topic ที่ติ๊กด้านล่าง</option>
+        </select>
+        <div class="side-row">
+          <button id="rec-btn" class="rec-btn">⏺ เริ่มอัด</button>
+          <span class="rec-st" id="rec-st"></span>
+        </div>
+      </div>
+
+      <div class="side-sec grow">
+        <div class="side-head"><span id="topic-head">Topics</span><span class="muted" id="topic-count"></span></div>
+        <input id="field-filter" class="side-in" placeholder="ค้นหา topic / ฟิลด์ เช่น yaw, linear.x" />
+        <div class="topic-list" id="topic-list"></div>
+      </div>
+    </aside>
+
+    <main class="an-main">
+      <div class="grid" id="grid"></div>
+    </main>
+
+    <footer class="an-time">
+      <button id="play" class="tbtn" title="เล่น/หยุด (Space)">▶</button>
+      <button id="step-b" class="tbtn" title="ถอย 1 วินาที (←)">⏮</button>
+      <button id="step-f" class="tbtn" title="เดินหน้า 1 วินาที (→)">⏭</button>
+      <select id="speed" class="tsel" title="ความเร็ว">
+        <option>0.25</option><option>0.5</option><option selected>1</option><option>2</option><option>4</option><option>8</option>
+      </select>
+      <label class="tloop"><input type="checkbox" id="loop" /> วน</label>
+      <span class="tlabel" id="tlabel">0:00.00</span>
+      <div class="scrub" id="scrub"><canvas id="scrub-cv"></canvas></div>
+      <span class="tlabel dim" id="tend">0:00</span>
+      <select id="live-win" class="tsel" title="หน้าต่างเวลา (LIVE)" hidden>
+        <option value="30">30 วิ</option><option value="60" selected>1 นาที</option><option value="300">5 นาที</option><option value="600">10 นาที</option>
+      </select>
+      <span class="tsel-info" id="sel-info"></span>
+    </footer>
+
+    <div class="toast" id="toast" hidden></div>
+
+    <dialog id="export-dlg" class="dlg">
+      <form method="dialog">
+        <h2>⬇ Export ข้อมูล</h2>
+        <div class="dlg-row"><b>ข้อมูล</b>
+          <label><input type="radio" name="what" value="plots" checked> สัญญาณในกราฟทั้งหมด (<span id="ex-nsig">0</span> เส้น)</label>
+          <label><input type="radio" name="what" value="topics"> ทั้ง topic (ทุกฟิลด์) ที่ติ๊กในแถบซ้าย</label>
+        </div>
+        <div class="dlg-row"><b>ช่วงเวลา</b>
+          <label><input type="radio" name="range" value="all" checked> ทั้งหมด</label>
+          <label><input type="radio" name="range" value="sel"> ช่วงที่เลือก <span id="ex-sel" class="muted"></span></label>
+          <label><input type="radio" name="range" value="view"> ช่วงที่ซูมอยู่</label>
+        </div>
+        <div class="dlg-row"><b>รูปแบบ</b>
+          <label><input type="radio" name="fmt" value="csv" checked> CSV (Excel)</label>
+          <label><input type="radio" name="fmt" value="mat"> MATLAB .mat</label>
+          <label><input type="radio" name="fmt" value="json"> JSON</label>
+        </div>
+        <div class="dlg-row"><b>แกนเวลา</b>
+          <label><input type="checkbox" id="ex-merged"> รวมทุก topic เป็นตารางเดียว (interpolate)</label>
+          <label>ที่ <input type="number" id="ex-rate" value="20" min="1" max="1000" style="width:5em"> Hz</label>
+        </div>
+        <p class="muted small" id="ex-note"></p>
+        <div class="dlg-btns"><button value="cancel">ยกเลิก</button><button id="ex-go" value="ok" class="primary">⬇ ดาวน์โหลด</button></div>
+      </form>
+    </dialog>
+
+    <dialog id="help-dlg" class="dlg">
+      <form method="dialog">
+        <h2>วิธีใช้</h2>
+        <ul class="help">
+          <li><b>เลือกแหล่งข้อมูล</b>: ● LIVE = เรียลไทม์จากหุ่น หรือคลิกไฟล์ bag ในรายการ</li>
+          <li><b>เพิ่มเส้นลงกราฟ</b>: คลิกฟิลด์ใต้ topic → ไปที่แผงที่เลือกอยู่ (กรอบสว่าง) · คลิกแผงก่อนเพื่อเลือก</li>
+          <li><b>ซูม</b>: ลากบนกราฟ (ทุกกราฟซูมตาม) · ดับเบิลคลิก = ดูทั้งหมด · คลิกกราฟ = กระโดดไปเวลานั้น</li>
+          <li><b>เลือกช่วง</b> (สำหรับสถิติ/export): Shift + ลากบนแถบเวลาด้านล่าง</li>
+          <li><b>คีย์</b>: Space เล่น/หยุด · ← → 1 วินาที (Shift = 10) · Home/End · [ ] ความเร็ว · L = LIVE</li>
+          <li><b>ใน MATLAB</b>: <code>S = load('ไฟล์.mat'); plot(S.odom.t, S.odom.pose_pose_position_x)</code></li>
+        </ul>
+        <div class="dlg-btns"><button class="primary">ปิด</button></div>
+      </form>
+    </dialog>
+  </div>
+  <script type="module" src="/src/analyzer/main.ts"></script>
+</body>
+</html>
