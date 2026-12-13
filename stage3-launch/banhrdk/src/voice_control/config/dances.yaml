@@ -1,0 +1,96 @@
+# ท่าเต้น = ลำดับของ twist ตามเวลา (open-loop)
+#   vx, vy : m/s   (+x หน้า, +y ซ้าย)      wz : rad/s (+ = หมุนซ้าย/ทวนเข็ม)
+#   t      : วินาที
+#   repeat : ทำซ้ำทั้งชุดกี่รอบ
+# ค่าความเร็วทุก step จะถูก clamp ด้วย max_linear / max_angular
+# และเวลารวมถูกตัดที่ max_action_time ใน voice_control.yaml
+#
+# keywords: คำที่ keyword parser ใช้จับ (คำยาวกว่าชนะ; "dance" คือท่าเริ่มต้นของคำว่า "เต้น")
+
+dances:
+  dance:
+    title: "เต้นรำ"
+    keywords: [เต้น, ดิ้น, dance, boogie]
+    repeat: 2
+    steps:
+      - {vx: 0.0,  vy: 0.2,  wz: 0.0,  t: 0.6}
+      - {vx: 0.0,  vy: -0.2, wz: 0.0,  t: 0.6}
+      - {vx: 0.0,  vy: 0.0,  wz: 1.0,  t: 0.8}
+      - {vx: 0.0,  vy: 0.0,  wz: -1.0, t: 0.8}
+      - {vx: 0.15, vy: 0.0,  wz: 0.0,  t: 0.5}
+      - {vx: -0.15, vy: 0.0, wz: 0.0,  t: 0.5}
+
+  shake:
+    title: "ส่าย"
+    keywords: [ส่าย, สั่น, ส่ายหัว, shake, wiggle]
+    repeat: 4
+    steps:
+      - {wz: 0.9,  t: 0.35}
+      - {wz: -0.9, t: 0.35}
+
+  square:
+    title: "สี่เหลี่ยม"
+    keywords: [สี่เหลี่ยม, square]
+    repeat: 1
+    steps:
+      - {vx: 0.2,  vy: 0.0,  t: 2.0}
+      - {vx: 0.0,  vy: 0.2,  t: 2.0}
+      - {vx: -0.2, vy: 0.0,  t: 2.0}
+      - {vx: 0.0,  vy: -0.2, t: 2.0}
+
+  circle:
+    title: "วงกลม"
+    keywords: [วงกลม, เป็นวง, circle]
+    repeat: 1
+    steps:
+      - {vx: 0.15, vy: 0.0, wz: 0.6, t: 10.5}   # ~1 รอบ (2π/0.6)
+
+  side_step:
+    title: "ก้าวข้าง"
+    keywords: [ก้าวข้าง, ซ้ายขวา, side step]
+    repeat: 3
+    steps:
+      - {vy: 0.2,  t: 0.5}
+      - {vy: -0.2, t: 0.5}
+
+  # ---- ท่าทางประกอบคำพูด (AI เรียกผ่าน tool "express"; ไม่โชว์ในรายการท่าเต้นของ AI) ----
+  # สั้น (≤ 2 วินาที) อยู่กับที่ ความเร็วต่ำ; keyword เป็นชื่อภาษาอังกฤษ จะได้ไม่ถูกเรียกจากคำพูดทั่วไป
+  gesture_hello:
+    title: "ทักทาย"
+    keywords: [gesture_hello]
+    repeat: 2
+    steps:
+      - {wz: 0.8,  t: 0.25}
+      - {wz: -0.8, t: 0.25}
+
+  gesture_happy:
+    title: "ดีใจ"
+    keywords: [gesture_happy]
+    repeat: 1
+    steps:
+      - {wz: 1.2,  t: 0.8}
+      - {wz: -1.2, t: 0.8}
+
+  gesture_yes:
+    title: "พยักหน้า"
+    keywords: [gesture_yes]
+    repeat: 2
+    steps:
+      - {vx: 0.08,  t: 0.25}
+      - {vx: -0.08, t: 0.25}
+
+  gesture_no:
+    title: "ส่ายหน้า"
+    keywords: [gesture_no]
+    repeat: 3
+    steps:
+      - {wz: 0.6,  t: 0.2}
+      - {wz: -0.6, t: 0.2}
+
+  gesture_sad:
+    title: "เสียใจ"
+    keywords: [gesture_sad]
+    repeat: 1
+    steps:
+      - {vx: -0.06, t: 0.8}
+      - {vx: 0.06,  t: 0.8}

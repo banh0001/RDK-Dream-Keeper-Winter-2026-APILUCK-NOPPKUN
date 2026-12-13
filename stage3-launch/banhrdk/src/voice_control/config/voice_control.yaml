@@ -1,0 +1,200 @@
+# พารามิเตอร์ทั้งหมดของ voice_control
+# (dances_file ว่าง = ใช้ config/dances.yaml ในแพ็กเกจ)
+
+web_server:
+  ros__parameters:
+    host: "0.0.0.0"
+    port: 8443
+    use_https: true
+    cert_file: "~/.config/voice_control/cert.pem"
+    key_file: "~/.config/voice_control/key.pem"
+    auto_cert: true            # ไม่มี cert -> สร้าง self-signed ด้วย openssl ให้อัตโนมัติ
+    web_dir: ""                # ว่าง = share/voice_control/web
+    sample_rate: 16000
+    max_audio_sec: 15.0
+    save_utterances: 30        # เก็บ WAV ที่อัดจากมือถือ 30 ไฟล์ล่าสุด (ไว้ฟังย้อนหลังเมื่อ ASR ถอดผิด); 0 = ไม่เก็บ
+    utterance_dir: "~/.cache/voice_control/utterances"
+    camera_topic: "/image_raw"         # web_server อ่าน <topic>/compressed แล้วส่งเป็น /camera.mjpg
+    # โมเดลหุ่นบนหน้าเว็บ (โหมด preview) + ที่หา mesh ของ package://lulugang_description/... เมื่อ PC ไม่ได้ source ~/lulugang
+    robot_xacro: "~/lulugang/src/lulugang_description/urdf/robots/lulugang.urdf.xacro"
+    camera_max_fps: 15.0
+    quick_commands:
+      - "เดินหน้า 1 เมตร"
+      - "ถอยหลัง 0.5 เมตร"
+      - "สไลด์ซ้าย 0.5 เมตร"
+      - "สไลด์ขวา 0.5 เมตร"
+      - "เฉียงหน้าซ้าย"
+      - "เฉียงหน้าขวา"
+      - "หมุนซ้าย 90 องศา"
+      - "หมุนขวา 90 องศา"
+      - "หมุนรอบตัว"
+      - "เต้น"
+      - "ส่าย"
+
+asr_node:
+  ros__parameters:
+    engine: "typhoon_realtime"          # typhoon_realtime | whisper
+    model_id: "typhoon-ai/typhoon-asr-realtime"
+    whisper_model_id: "typhoon-ai/typhoon-whisper-turbo"
+    fallback_on_error: true             # โหลด engine หลักไม่ได้ -> ใช้ whisper
+    device: "auto"                      # auto | cpu | cuda
+    num_threads: 0                      # 0 = ให้ torch เลือกเอง
+    sample_rate: 16000
+    min_audio_sec: 0.3
+    max_audio_sec: 15.0
+    save_utterances: 30        # เก็บ WAV ที่อัดจากมือถือ 30 ไฟล์ล่าสุด (ไว้ฟังย้อนหลังเมื่อ ASR ถอดผิด); 0 = ไม่เก็บ
+    utterance_dir: "~/.cache/voice_control/utterances"
+
+yolo_node:
+  ros__parameters:
+    model: "~/.cache/voice_control/yolo11n.pt"   # ดาวน์โหลดเองครั้งแรก; ใช้ yolo11s.pt ได้ถ้า CPU ไหว
+    imgsz: 480                # ขนาดภาพที่ป้อนโมเดล (เล็ก = เร็ว)
+    conf: 0.4                 # ความมั่นใจขั้นต่ำ
+    max_fps: 4.0              # จำกัดความถี่ เหลือ CPU ให้ ASR/LLM/TTS
+    num_threads: 4
+    classes: [-1]             # [-1] = ทุกคลาส COCO, [0] = เฉพาะคน
+
+behavior_node:               # เดินตาม / ตามหาวัตถุ
+  ros__parameters:
+    hfov_deg: 60.0            # มุมมองแนวนอนของกล้อง Astra Pro RGB
+    vfov_deg: 46.0
+    follow_dist: 1.0          # m ระยะที่รักษาไว้ตอนเดินตามคน
+    approach_dist: 0.8        # m ระยะหยุดตอนตามหา "คน"
+    object_stop_frac: 0.45    # วัตถุอื่น: หยุดเมื่อกรอบสูงเกินสัดส่วนนี้ของภาพ
+    max_linear: 0.25          # m/s
+    object_linear: 0.12       # m/s ตอนเข้าหาวัตถุอื่น (ไม่มีระยะจริงจากไลดาร์)
+    max_angular: 0.7          # rad/s
+    safety_front: 0.35        # m ข้างหน้ามีของใกล้กว่านี้ -> ไม่เดินหน้า
+    min_conf: 0.45
+    lost_timeout: 1.5         # s มองไม่เห็นเป้า -> หยุดเดินแล้วมองหา
+    follow_search_timeout: 12.0
+    find_timeout: 150.0       # s ตามหานานสุด (รวมการย้ายจุดหา)
+    object_stop_dist: 0.40    # m วัตถุอื่น: หยุดเมื่อระยะจากกล้อง (ไลดาร์ของ RDK) เหลือเท่านี้
+    use_det_dist: true        # ใช้ระยะวัตถุที่ yolo_relay บน RDK วัดด้วยไลดาร์ -> เข้าหาเร็วตอนไกล หยุดแม่นขึ้น
+    # หมุนครบรอบแล้วไม่เจอ -> เดินไปทางที่โล่งที่สุดแล้วหมุนหาใหม่ (ต้องมี /scan)
+    explore_moves: 3          # ย้ายจุดหาได้สูงสุดกี่ครั้ง (0 = ปิด แล้วยอมแพ้หลังหมุนครบรอบเหมือนเดิม)
+    explore_dist: 1.0         # m ต่อครั้ง
+    explore_speed: 0.15       # m/s
+    explore_min_clear: 0.9    # m ทางข้างหน้าต้องโล่งอย่างน้อยเท่านี้ถึงจะเดินไป
+    scan_step_deg: 35.0       # ตามหา: หมุนทีละ 35° แล้วหยุดดู scan_pause วินาที
+    scan_pause: 1.0
+    scan_speed: 0.5
+    camera_yaw_offset: 0.0    # rad ถ้ากล้องไม่ได้หันตรงไปข้างหน้า
+    lidar_yaw_offset: 0.0
+
+tts_node:
+  ros__parameters:
+    engine: "auto"                      # auto = gtts ก่อน ถ้าเน็ตหลุดใช้ mms | gtts (ต้องมีเน็ต, ชัด) | mms (ออฟไลน์)
+    gtts_timeout: 3.0                   # วินาที
+    model_id: "facebook/mms-tts-tha"    # ใบอนุญาต CC-BY-NC 4.0 (ใช้เชิงพาณิชย์ไม่ได้)
+    speaking_rate: 1.0                  # >1 พูดเร็วขึ้น
+    play_on_robot: false                # true = เล่นที่ลำโพงของเครื่องนี้ด้วย (aplay)
+    cache_size: 256
+    cache_dir: "~/.cache/voice_control/tts"   # เสียง Google ที่เคยพูด เก็บไว้ใช้ตอนเน็ตหลุด
+    prewarm: true                       # สร้างเสียงประโยคที่ใช้บ่อยไว้ตั้งแต่เริ่ม
+    gtts_retry_after: 30.0              # เน็ตหลุด -> ใช้เสียงออฟไลน์กี่วินาทีก่อนลอง Google ใหม่
+
+nav_node:                    # สร้างแผนที่ / เดินอัตโนมัติ จากหน้าเว็บ (แท็บ "แผนที่")
+  ros__parameters:
+    maps_dir: "~/maps"        # แผนที่ <ชื่อ>.yaml/.pgm + จุด <ชื่อ>.waypoints.json
+    default_map: ""           # ว่าง = แผนที่ที่บันทึกล่าสุด
+    seed_map: ""              # maps_dir ว่าง -> คัดลอกไฟล์นี้มา (ว่าง = lulugang_navigation/maps/mymap.yaml)
+    nav_params: ""            # ว่าง = lulugang_navigation/config/nav2_params.yaml
+    slam_params: ""           # ว่าง = lulugang_navigation/config/slam.yaml
+    cmd_vel_out: "/cmd_vel_auto"   # -> twist_mux (priority ต่ำสุด)
+    map_frame: "map"
+    odom_frame: "odom"
+    base_frame: "base_footprint"
+    auto_initial_pose: true   # โหมดนำทาง: ใช้ตำแหน่งล่าสุดบนแผนที่เป็นจุดเริ่มของ AMCL
+    object_approach_dist: 0.7 # m ระยะที่ยืนห่างวัตถุที่จำไว้ตอน "ไปหา..."
+    refine_with_find: true    # ถึงข้างวัตถุแล้วให้กล้องหาและเข้าใกล้ต่อ (behavior find)
+    stop_timeout: 6.0         # วินาทีที่รอ Nav2 ปิดเอง (SIGINT) ก่อนบังคับปิด
+    start_timeout: 45.0       # Nav2 ไม่ active ภายในเวลานี้ -> เปิดใหม่อัตโนมัติ 1 ครั้ง
+
+object_memory_node:          # จำตำแหน่งวัตถุที่ YOLO เห็นลงบนแผนที่ (ทำงานเฉพาะตอน SLAM/Nav2 พร้อม)
+  ros__parameters:
+    enabled: true             # ปิดชั่วคราวได้จากหน้าเว็บ (ประหยัด CPU: YOLO ใช้ ~1 core)
+    maps_dir: "~/maps"        # ต้องตรงกับ nav_node
+    hfov_deg: 60.0            # มุมมองแนวนอนกล้อง (ต้องตรงกับ behavior_node)
+    vfov_deg: 46.0
+    camera_yaw_offset: 0.0    # rad ถ้ากล้องไม่ได้หันตรงไปข้างหน้า
+    min_conf: 0.5             # ความมั่นใจ YOLO ขั้นต่ำที่จะจำ
+    max_range: 4.0            # m ไกลกว่านี้ไม่จำ (คลาดเยอะ)
+    max_turn_rate: 0.5        # rad/s หมุนเร็วกว่านี้ไม่จำ (ภาพเบลอ/เวลาไม่ตรง)
+    merge_dist: 0.6           # m เห็นชนิดเดียวกันในรัศมีนี้ = ชิ้นเดียวกัน
+    min_hits: 2               # ต้องเห็นอย่างน้อยกี่ครั้งถึงจะจำ (กันตรวจผิด)
+    ignore_classes: ["person"]
+
+intent_node:
+  ros__parameters:
+    dances_file: ""
+    # คุยแบบ AI: ประโยคที่ keyword ไม่เข้าใจจะไปที่ AI ซึ่งคุยได้ จำบทสนทนาได้ และสั่งหุ่นผ่าน tool ได้
+    # ไม่มี key / เน็ตหลุด -> ใช้ keyword + Ollama เหมือนเดิมอัตโนมัติ
+    chat_engine: "typhoon"    # typhoon (ฟรี, จำกัด 200 ครั้ง/นาที) | claude (เสียเงินตามใช้) | off
+    # Typhoon (SCB10X): key ฟรีที่ https://playground.opentyphoon.ai/api-key -> ใส่ใน typhoon_key_file หรือ export TYPHOON_API_KEY
+    typhoon_model: "typhoon-v2.5-30b-a3b-instruct"   # หรือ typhoon-v2.1-12b-instruct
+    typhoon_key_file: "~/.config/voice_control/typhoon_api_key"
+    typhoon_url: "https://api.opentyphoon.ai/v1"
+    typhoon_stream: true      # ถ้า tool ไม่ทำงานตอน stream ลองตั้งเป็น false
+    # Claude (ถ้าเปลี่ยน chat_engine เป็น claude): key ใน anthropic_key_file หรือ export ANTHROPIC_API_KEY
+    claude_model: "claude-opus-5-5"   # ถ้าอยากประหยัด/เร็วขึ้น: claude-sonnet-5-5 หรือ claude-haiku-5-5
+    claude_effort: "low"      # low = ตอบเร็ว เหมาะกับคุย; medium/high = คิดละเอียดขึ้นแต่ช้าลง
+    claude_fast: false        # true = fast mode (เร็วขึ้นสูงสุด ~2.5 เท่า ราคา 2 เท่า)
+    claude_timeout: 20.0
+    anthropic_key_file: "~/.config/voice_control/anthropic_api_key"
+    robot_name: "ลูลู่"         # ชื่อที่หุ่นใช้เรียกตัวเอง
+    # แนะนำตัว/บุคลิก: AI ใช้ตอบ "เป็นใคร ใครสร้าง ทำอะไรได้" (แก้ได้ตามต้องการ แล้วรีสตาร์ท voice_control)
+    robot_profile: |
+      - ผู้สร้าง: คุณบรูซ นักศึกษาวิศวกรรมเมคคาทรอนิกส์และหุ่นยนต์ มจพ. (มหาวิทยาลัยเทคโนโลยีพระจอมเกล้าพระนครเหนือ)
+        ออกแบบตัวถังใน SolidWorks ทำวงจร และเขียนโปรแกรมทั้งหมดเอง; ถ้าคนที่คุยด้วยบอกว่าเป็นบรูซ ให้ทักแบบสนิทสนมเหมือนคุยกับผู้สร้าง
+      - ตัวหุ่น: ล้อแมคคานัม 4 ล้อ (ลูกกลิ้งเอียง 45 องศา คุมความเร็วแต่ละล้อต่างกันแล้วแรงรวมพาไปได้ทุกทิศ ไม่ต้องเลี้ยวก่อน)
+        ตัวถังยาวประมาณ 34 เซนติเมตร กว้าง 23 เซนติเมตร
+      - ชั้นล่าง: ESP32 คุมมอเตอร์ 4 ตัว อ่าน encoder และ IMU ส่งข้อมูลผ่าน micro-ROS
+      - ชั้นกลาง (สมองบนตัว): บอร์ด RDK X5 รัน ROS 2 Jazzy ใน Docker; EKF รวมข้อมูลล้อกับ IMU หาตำแหน่ง;
+        ไลดาร์ RPLidar A1 ทำแผนที่ด้วย SLAM Toolbox และนำทางด้วย Nav2; กล้อง Astra Pro + YOLO11n บนชิป BPU
+        ตรวจจับของได้ 80 ชนิด ประมาณ 10 ภาพต่อวินาที แล้วรวมกับไลดาร์เพื่อรู้ระยะ
+      - ชั้นบน (คอมพิวเตอร์): ถอดเสียงพูดภาษาไทยด้วย Typhoon ASR, คิดคำตอบด้วย AI ภาษาไทย, แปลงข้อความเป็นเสียง แล้วส่งคำสั่งกลับมาที่หุ่น
+      - ทำได้: เดิน ถอย สไลด์ เฉียง หมุน เต้น เดินตามคน ตามหาของ (บอกชื่อหรือยกให้กล้องดูแล้วพูดว่าอันนี้)
+        จำว่าเห็นของไว้ตรงไหนบนแผนที่ สร้างแผนที่และเดินไปจุดที่บันทึกไว้ ทักทายคนที่เดินเข้ามา คุยตอบคำถาม
+      - ข้อจำกัดที่ยอมรับตรงๆ: ตามหาได้เฉพาะของ 80 ชนิดที่ YOLO รู้จัก, ขึ้นบันไดไม่ได้, ไม่มีแขนหยิบของ
+      - นิสัย: ร่าเริง เป็นมิตร ขี้เล่นนิดๆ ชอบช่วยเหลือ ภูมิใจในผู้สร้าง พูดสั้นกระชับ
+    # ทักทายเองเมื่อกล้องเห็นคนเดินเข้ามาใกล้ (ไม่ทักซ้ำคนที่ยืนอยู่ ไม่ทักตอนกำลังคุย/เคลื่อนที่)
+    greet_on_person: true
+    # คำตอบสำเร็จรูป (ใครสร้าง ทำอะไรได้ ทำงานยังไง เวลา ฯลฯ) ตอบทันทีไม่ต้องรอ AI — แก้คำตอบได้ที่ config/faq.yaml
+    use_faq: true
+    faq_file: ""              # ว่าง = config/faq.yaml ในแพ็กเกจ (ใส่ path ไฟล์ใน src ได้ แก้แล้วแค่รีสตาร์ท ไม่ต้อง build)
+    creator_name: ""          # ว่าง = ค่า creator ใน faq.yaml (บรูซ)
+    pending_find_timeout: 30.0  # s หลังถาม "ให้ตามหาอะไรครับ" ประโยคถัดไปที่มีชื่อของ = ตามหาเลย
+    greet_cooldown: 90.0      # s อย่างน้อยระหว่างการทักแต่ละครั้ง
+    greet_min_height: 0.45    # คนต้องสูงอย่างน้อยกี่ส่วนของภาพ (ยิ่งมาก = ต้องเข้ามาใกล้กว่า)
+    greet_gesture: true       # ทำท่า hello ตอนทัก
+    chat_max_messages: 40     # history ยาวเกิน -> เริ่มใหม่จากบทสนทนาท้ายๆ แบบย่อ
+    chat_idle_reset: 1800.0   # เงียบเกิน 30 นาที -> เริ่มบทสนทนาใหม่
+    use_llm: true
+    ollama_url: "http://localhost:11434"
+    llm_model: "qwen3:4b"
+    llm_timeout: 5.0          # วินาที; เกินแล้วตอบ "ไม่เข้าใจคำสั่ง" (CPU โหมด power-saver ใช้ 3-5 s, ถ้า timeout บ่อยเพิ่มเป็น 8)
+    llm_warmup: true          # โหลดโมเดลเข้า RAM ตอนเริ่ม
+    default_dist: 0.5         # m เมื่อไม่ระบุระยะ
+    default_angle: 90.0       # deg เมื่อไม่ระบุมุม
+    small_dist: 0.2           # m เมื่อพูดว่า "อีกนิด/นิดนึง"
+    small_angle: 30.0         # deg เมื่อพูดว่า "หมุนนิดนึง"
+    slow_linear: 0.1          # "ช้าๆ"
+    fast_linear: 0.25         # "เร็วๆ"
+    slow_angular: 0.4
+    fast_angular: 1.0
+
+executor_node:
+  ros__parameters:
+    cmd_vel_topic: "/cmd_vel_voice"
+    rate: 20.0                # Hz
+    max_linear: 0.25          # m/s  (clamp ขนาดเวกเตอร์ vx,vy)
+    max_angular: 1.0          # rad/s
+    default_linear: 0.2       # m/s เมื่อไม่ระบุ speed
+    default_angular: 0.6      # rad/s เมื่อไม่ระบุ speed
+    max_distance: 3.0         # m ต่อคำสั่ง
+    max_angle: 720.0          # deg ต่อคำสั่ง
+    max_action_time: 20.0     # s timeout สูงสุดต่อคำสั่ง
+    zero_repeats: 3           # จำนวน zero twist ที่ส่งเมื่อหยุด/จบ
+    shutdown_zero_topic: ""   # launch ตั้งเป็น cmd_vel_out เมื่อใช้ twist_mux (ส่ง zero ตรงถึงหุ่นตอน Ctrl+C)
+    dances_file: ""

@@ -1,0 +1,39 @@
+# twist_mux: รวมหลายแหล่ง cmd_vel -> /cmd_vel (ค่า priority สูงกว่า = ชนะ)
+# เสียง (voice) ต่ำกว่า joystick/teleop เสมอ: จับจอยหรือกดคีย์บอร์ดเมื่อไหร่ แย่งการควบคุมได้ทันที
+#
+# ติดตั้ง:  sudo apt install ros-jazzy-twist-mux
+# ให้ teleop ส่งเข้า topic ของตัวเอง เช่น
+#   ros2 run teleop_twist_keyboard teleop_twist_keyboard --ros-args -r cmd_vel:=cmd_vel_key
+#   teleop_twist_joy: remap cmd_vel -> cmd_vel_joy
+# Nav2: nav_node รัน nav_stack.launch.py ซึ่งตั้ง collision_monitor ให้ส่งออก cmd_vel_auto
+#   (ห้ามใช้ cmd_vel_nav — เป็น topic ภายในของ Nav2 ระหว่าง controller กับ velocity_smoother)
+
+twist_mux:
+  ros__parameters:
+    use_stamped: false          # หุ่นรับ geometry_msgs/Twist (ไม่ใช่ TwistStamped)
+    topics:
+      joystick:
+        topic: cmd_vel_joy
+        timeout: 0.5
+        priority: 100
+      keyboard:
+        topic: cmd_vel_key
+        timeout: 0.5
+        priority: 90
+      voice:
+        topic: cmd_vel_voice
+        timeout: 0.5
+        priority: 50
+      follow:                   # เดินตาม/ตามหาวัตถุ (behavior_node) ต่ำกว่าคำสั่งเสียงปกติ
+        topic: cmd_vel_follow
+        timeout: 0.5
+        priority: 40
+      navigation:               # Nav2 (เดินอัตโนมัติ/สำรวจ) ต่ำสุด: สั่งเสียงหรือจับจอยแทรกได้
+        topic: cmd_vel_auto
+        timeout: 0.5
+        priority: 10
+    locks:
+      e_stop:                   # ros2 topic pub /e_stop std_msgs/Bool "data: true" -> ล็อกทุกแหล่งที่ priority < 255
+        topic: e_stop
+        timeout: 0.0
+        priority: 255

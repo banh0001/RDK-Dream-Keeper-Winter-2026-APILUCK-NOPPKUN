@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#0f1720">
+<title>สั่งหุ่นด้วยเสียง</title>
+<style>
+  :root {
+    --bg: #0f1720; --card: #17212c; --line: #263342; --text: #e8eef5; --muted: #8b9bab;
+    --accent: #3fa7ff; --ok: #3ccf7a; --warn: #f5b942; --bad: #ff4d4f; --stop: #e5252a;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; background: var(--bg); color: var(--text);
+    font-family: "Noto Sans Thai", "Sarabun", system-ui, sans-serif; }
+  body { padding: 12px 16px calc(110px + env(safe-area-inset-bottom)); max-width: 640px; margin: 0 auto; }
+  header { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  header h1 { font-size: 1.1rem; margin: 0; flex: 1; }
+  .pill { font-size: .75rem; padding: 3px 9px; border-radius: 99px; background: var(--card);
+    border: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
+  .pill.ok { color: var(--ok); border-color: var(--ok); }
+  .pill.bad { color: var(--bad); border-color: var(--bad); }
+  .pill.warn { color: var(--warn); border-color: var(--warn); }
+
+  .pipeline { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 6px 0 12px; }
+  .stage { background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+    padding: 8px 4px; text-align: center; font-size: .78rem; color: var(--muted); position: relative; }
+  .stage .ic { font-size: 1.2rem; display: block; }
+  .stage.active { border-color: var(--warn); color: var(--warn); animation: pulse 1s infinite; }
+  .stage.ok { border-color: var(--ok); color: var(--ok); }
+  .stage.fail { border-color: var(--bad); color: var(--bad); }
+  .stage.skip { opacity: .45; }
+  @keyframes pulse { 50% { box-shadow: 0 0 0 3px rgba(245,185,66,.25); } }
+
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+    padding: 10px 12px; margin-bottom: 8px; }
+  .card .lbl { font-size: .75rem; color: var(--muted); margin-bottom: 2px; }
+  .card .val { font-size: 1.05rem; min-height: 1.4em; word-break: break-word; }
+  .card .sub { font-size: .75rem; color: var(--muted); margin-top: 2px; }
+  .progress { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; margin-top: 6px; }
+  .progress > div { height: 100%; width: 0; background: var(--accent); transition: width .2s; }
+
+  .micwrap { display: flex; flex-direction: column; align-items: center; margin: 14px 0 10px; }
+  #mic { width: 148px; height: 148px; border-radius: 50%; border: none; font-size: 1rem;
+    background: radial-gradient(circle at 50% 40%, #2b8fe6, #1662a8); color: #fff; font-family: inherit;
+    box-shadow: 0 6px 20px rgba(30,120,220,.35); touch-action: none; user-select: none;
+    -webkit-user-select: none; -webkit-touch-callout: none; }
+  #mic .big { font-size: 2.6rem; display: block; line-height: 1.1; }
+  #mic.rec { background: radial-gradient(circle at 50% 40%, #ff7a45, #d4380d);
+    transform: scale(1.06); box-shadow: 0 0 0 10px rgba(255,122,69,.2); }
+  #mic:disabled { opacity: .5; }
+  .hint { color: var(--muted); font-size: .8rem; margin-top: 8px; text-align: center; min-height: 1.2em; }
+
+  h2 { font-size: .85rem; color: var(--muted); margin: 14px 0 6px; font-weight: 500; }
+  .quick { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 6px; }
+  .quick button, .row button { background: var(--card); color: var(--text); border: 1px solid var(--line);
+    border-radius: 10px; padding: 10px 6px; font-size: .9rem; font-family: inherit; }
+  .quick button:active, .row button:active { background: var(--line); }
+  .row { display: flex; gap: 6px; margin-top: 8px; }
+  .row input { flex: 1; min-width: 0; background: var(--card); border: 1px solid var(--line); color: var(--text);
+    border-radius: 10px; padding: 10px; font-size: 1rem; font-family: inherit; }
+  label.tts { display: flex; gap: 6px; align-items: center; font-size: .85rem; color: var(--muted); margin-top: 10px; }
+
+  #stop { position: fixed; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom));
+    max-width: 616px; margin: 0 auto; height: 84px; border: none; border-radius: 16px;
+    background: var(--stop); color: #fff; font-size: 2rem; font-weight: 800; letter-spacing: 2px;
+    font-family: inherit; box-shadow: 0 6px 24px rgba(229,37,42,.45); touch-action: manipulation; z-index: 10; }
+  #stop:active { transform: scale(.98); background: #b9161b; }
+</style>
+</head>
+<body>
+<header>
+  <h1>🤖 สั่งหุ่นด้วยเสียง</h1>
+  <span id="conn" class="pill bad">ไม่ได้เชื่อมต่อ</span>
+  <span id="asr" class="pill">ASR: ?</span>
+</header>
+
+<div class="pipeline">
+  <div class="stage" id="st-audio"><span class="ic">🎤</span>เสียง</div>
+  <div class="stage" id="st-text"><span class="ic">📝</span>ข้อความ</div>
+  <div class="stage" id="st-intent"><span class="ic">🧠</span>เข้าใจคำสั่ง</div>
+  <div class="stage" id="st-motion"><span class="ic">🦾</span>ท่าทาง</div>
+</div>
+
+<div class="card"><div class="lbl">ได้ยินว่า</div><div class="val" id="heard">–</div></div>
+<div class="card"><div class="lbl">คำสั่ง</div><div class="val" id="intent">–</div><div class="sub" id="intent-src"></div></div>
+<div class="card"><div class="lbl">หุ่นตอบ</div><div class="val" id="reply">–</div>
+  <div class="sub" id="motion"></div><div class="progress"><div id="bar"></div></div></div>
+
+<div class="micwrap">
+  <button id="mic" disabled><span class="big">🎙️</span>กดค้างเพื่อพูด</button>
+  <div class="hint" id="hint">กำลังเชื่อมต่อ…</div>
+</div>
+
+<h2>คำสั่งลัด</h2>
+<div class="quick" id="quick"></div>
+<div class="row">
+  <input id="txt" placeholder="หรือพิมพ์คำสั่ง เช่น หมุนขวา 45 องศา" enterkeyhint="send">
+  <button id="send">ส่ง</button>
+</div>
+<label class="tts"><input type="checkbox" id="tts" checked> 🔊 ให้หุ่นพูดตอบ</label>
+
+<button id="stop">■ STOP</button>
+
+<script src="/static/app.js"></script>
+</body>
+</html>
