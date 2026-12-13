@@ -16,7 +16,7 @@ My journey on D-Robotics RDK X5 — from first boot to an on-device AI robot.
 | --- | --- | --- | --- |
 | Stage 1 — Ignite | Nov 1–10, 2026 | ✅ Completed | [`stage1-ignite/`](stage1-ignite/) |
 | Stage 2 — Build | Nov 11–26, 2026 | ✅ Completed | [`stage2-build/`](stage2-build/) · entry document: [PROPOSAL.md](stage2-build/PROPOSAL.md) |
-| Stage 3 — Launch | Nov 27 – Dec 15, 2026 | 🔄 In progress | Demo on 2026-12-10 · plan: [ROADMAP.md](stage2-build/ROADMAP.md) |
+| Stage 3 — Launch | Nov 27 – Dec 15, 2026 | 🔄 In progress | [`stage3-launch/`](stage3-launch/) · source code, install guides, docs, benchmark |
 
 ---
 

@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>YC-01 · YOLO11n BPU / CPU · RDK X5</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div class="sheet">
+
+<header class="masthead">
+  <div class="mh-top">
+    <span>YC-01</span>
+    <span>RDK X5 · YOLO11n · 640×640</span>
+    <span id="chip-host">—</span>
+    <span id="chip-conn"><i class="dot"></i><span>กำลังเชื่อมต่อ</span></span>
+  </div>
+  <h1>การประมวลผล YOLO11n บนบอร์ดเดียวกัน<br><em>BPU</em> เทียบกับ <em class="b">CPU</em></h1>
+  <div class="mh-meta">
+    <div><small>แหล่งภาพ</small><span id="chip-cam">—</span></div>
+    <div><small>เกณฑ์</small><span>conf <span id="conf">—</span></span></div>
+    <div><small>ช่วงสถิติ</small><span id="win">—</span></div>
+    <div class="mh-actions">
+      <label class="check"><input type="checkbox" id="show-video" checked><span></span>แสดงภาพ</label>
+      <button id="btn-reset" class="link">ล้างสถิติ</button>
+    </div>
+  </div>
+</header>
+
+<section class="sec" id="verdict">
+  <h2><span class="no">01</span>ผลสรุป</h2>
+  <div class="summary">
+    <div class="ratio">
+      <div class="ratio-num" id="v-speed">—</div>
+      <div class="ratio-label" id="v-speed-label">รอข้อมูลจากทั้งสองฝั่ง</div>
+      <p class="ratio-sub" id="v-speed-sub"></p>
+    </div>
+    <dl class="leaders">
+      <div><dt>เวลาต่อเฟรม A / B</dt><dd id="v-lat">—</dd></div>
+      <div><dt>CPU บอร์ด / โปรแกรมนี้</dt><dd id="v-cpu">—</dd></div>
+      <div><dt>อุณหภูมิสูงสุด</dt><dd id="v-temp">—</dd></div>
+      <div><dt>ผลตรวจจับตรงกัน</dt><dd id="v-agree">—</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="sec">
+  <h2><span class="no">02</span>ภาพจากกล้อง <small>ภาพเฟรมเดียวกัน ส่งเข้าทั้งสองฝั่ง</small></h2>
+  <div class="pair">
+    <article class="unit" id="card-bpu" data-key="bpu">
+      <div class="unit-head">
+        <span class="tag">A</span>
+        <div><b>BPU</b><small>ชิปเร่ง AI · INT8 · NV12</small></div>
+        <label class="toggle"><input type="checkbox" class="en"><span></span></label>
+      </div>
+      <div class="video"><img alt="ผลจาก BPU"><div class="overlay"></div><div class="msg"></div></div>
+      <div class="backend"></div>
+      <div class="figs">
+        <div><b class="fps">—</b><small>FPS</small></div>
+        <div><b class="lat">—</b><small>ms เฉลี่ย</small></div>
+        <div><b class="p95">—</b><small>ms p95</small></div>
+        <div><b class="dets">—</b><small>วัตถุ/เฟรม</small></div>
+      </div>
+    </article>
+    <article class="unit" id="card-cpu" data-key="cpu">
+      <div class="unit-head">
+        <span class="tag b">B</span>
+        <div><b>CPU</b><small>ARM Cortex-A55 × 8 · FP32</small></div>
+        <label class="toggle"><input type="checkbox" class="en"><span></span></label>
+      </div>
+      <div class="video"><img alt="ผลจาก CPU"><div class="overlay"></div><div class="msg"></div></div>
+      <div class="backend"></div>
+      <div class="figs">
+        <div><b class="fps">—</b><small>FPS</small></div>
+        <div><b class="lat">—</b><small>ms เฉลี่ย</small></div>
+        <div><b class="p95">—</b><small>ms p95</small></div>
+        <div><b class="dets">—</b><small>วัตถุ/เฟรม</small></div>
+      </div>
+    </article>
+  </div>
+</section>
+
+<section class="sec">
+  <h2><span class="no">03</span>ตารางเปรียบเทียบ</h2>
+  <div class="two">
+    <div>
+      <table class="tbl" id="cmp">
+        <thead><tr><th>รายการ</th><th>A · BPU</th><th class="b">B · CPU</th><th>B ÷ A</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <p class="fn">ตัวหนา = ฝั่งที่ดีกว่า · pre = ย่อภาพ/แปลงสี · infer = รันโมเดล · post = แปลงผลและ NMS ·
+        CPU thread = เวลา CPU ของ thread หลักต่อเฟรม (ไม่รวม thread ย่อยของ onnxruntime)</p>
+    </div>
+    <figure>
+      <figcaption>รูปที่ 1 — เวลาแต่ละขั้นต่อเฟรม (ms)</figcaption>
+      <canvas id="ch-break" height="150"></canvas>
+      <div class="key"><span><i class="k-pre"></i>pre</span><span><i class="k-inf"></i>infer</span><span><i class="k-post"></i>post</span></div>
+    </figure>
+  </div>
+</section>
+
+<section class="sec">
+  <h2><span class="no">04</span>ตามเวลา</h2>
+  <div class="two">
+    <figure><figcaption>รูปที่ 2 — อัตราเฟรม (FPS)</figcaption><canvas id="ch-fps" height="200"></canvas></figure>
+    <figure><figcaption>รูปที่ 3 — เวลาต่อเฟรม (ms)</figcaption><canvas id="ch-lat" height="200"></canvas></figure>
+  </div>
+</section>
+
+<section class="sec">
+  <h2><span class="no">05</span>ทรัพยากรบอร์ด</h2>
+  <div class="two">
+    <div>
+      <div class="figs wide">
+        <div><b id="s-cpu">—</b><small>CPU รวม</small></div>
+        <div><b id="s-proc">—</b><small>โปรแกรมนี้ (คอร์)</small></div>
+        <div><b id="s-bpu">—</b><small>BPU load</small></div>
+        <div><b id="s-mem">—</b><small>RAM</small></div>
+        <div><b id="s-freq">—</b><small>ความถี่ CPU</small></div>
+      </div>
+      <div id="cores" class="cores"></div>
+      <p id="temps" class="fn"></p>
+    </div>
+    <figure><figcaption>รูปที่ 4 — CPU รวม (%) และอุณหภูมิ (°C)</figcaption><canvas id="ch-sys" height="200"></canvas>
+      <div class="key"><span><i class="k-cpu"></i>CPU %</span><span><i class="k-temp"></i>°C (แกนขวา)</span></div>
+    </figure>
+  </div>
+</section>
+
+<section class="sec">
+  <h2><span class="no">06</span>การทดสอบ A/B</h2>
+  <div class="procedure">
+    <ol>
+      <li>A อย่างเดียว</li><li>B อย่างเดียว</li><li>A และ B พร้อมกัน</li>
+    </ol>
+    <p>แต่ละช่วงอุ่นเครื่อง <span id="b-warm">3</span> วินาที แล้ววัด
+      <select id="b-sec"><option>10</option><option selected>20</option><option>30</option><option>60</option></select> วินาที.
+      ก่อนวัดควรปิด "แสดงภาพ" เพราะการบีบอัดภาพส่งเว็บก็ใช้ CPU</p>
+    <div class="actions">
+      <button id="btn-bench" class="solid">เริ่มวัดผล</button>
+      <a href="/api/bench.csv">ผลวัด.csv</a>
+      <a href="/api/history.csv">ข้อมูลกราฟ.csv</a>
+      <a href="/api/report.json">รายงาน.json</a>
+    </div>
+  </div>
+  <div class="progress"><div id="b-bar"></div><span id="b-phase"></span></div>
+  <table class="tbl" id="bench"><thead><tr>
+    <th>ช่วง</th><th>ฝั่ง</th><th>FPS</th><th>ms เฉลี่ย</th><th>ms p95</th><th>pre / infer / post</th>
+    <th>CPU รวม</th><th>คอร์</th><th>°C สูงสุด</th><th>ตรงกัน</th></tr></thead><tbody></tbody></table>
+</section>
+
+<footer>
+  <span>yolo_compare</span>
+  <span>ตัวเลขอัปเดตทุก 1 วินาที · กราฟทุก 2 วินาที</span>
+</footer>
+</div>
+<script src="/app.js"></script>
+</body>
+</html>

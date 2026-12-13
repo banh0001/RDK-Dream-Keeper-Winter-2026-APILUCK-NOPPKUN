@@ -1,0 +1,21 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>lulugang_bringup</name>
+  <version>0.0.1</version>
+  <description>lulugang robot bringup</description>
+  <maintainer email="banh0001@users.noreply.github.com">Apiluck Noppkun</maintainer>
+  <license>MIT</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+
+  <!-- exec_depend = ต้องการ package นี้ตอนรัน -->
+  <exec_depend>micro_ros_agent</exec_depend>
+  <exec_depend>robot_localization</exec_depend>  <!-- มี ekf_node -->
+  <exec_depend>sllidar_ros2</exec_depend>
+  <exec_depend>lulugang_description</exec_depend>
+  <exec_depend>lulugang_ekf</exec_depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

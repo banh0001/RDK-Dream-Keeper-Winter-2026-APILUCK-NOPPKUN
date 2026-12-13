@@ -1,0 +1,15 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>lulugang_ekf</name>
+  <version>0.0.1</version>
+  <description>lulugang EKF sensor fusion config</description>
+  <maintainer email="banh0001@users.noreply.github.com">Apiluck Noppkun</maintainer>
+  <license>MIT</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <exec_depend>robot_localization</exec_depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

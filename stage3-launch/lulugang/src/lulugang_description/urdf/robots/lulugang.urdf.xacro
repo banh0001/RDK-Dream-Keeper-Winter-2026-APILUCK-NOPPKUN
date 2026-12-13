@@ -1,0 +1,226 @@
+<?xml version="1.0"?>
+<robot name="lulugang" xmlns:xacro="http://ros.org/wiki/xacro"
+                        xmlns:gz="http://gazebosim.org/schema">
+
+  <!-- ดึงค่าทั้งหมดจาก properties -->
+  <xacro:include filename="$(find lulugang_description)/urdf/lulugang_properties.urdf.xacro" />
+  <xacro:include filename="$(find lulugang_description)/urdf/sensors/plugins.urdf.xacro" />
+  <xacro:include filename="$(find lulugang_description)/urdf/sensors/imu.urdf.xacro" />
+  <xacro:include filename="$(find lulugang_description)/urdf/sensors/generic_laser.urdf.xacro" />
+  <xacro:include filename="$(find lulugang_description)/urdf/controllers/omni_drive.urdf.xacro" />
+    <!-- จุดสัมผัสพื้น (ไม่มี visual/inertia) -->
+  <link name="base_footprint"/>
+
+  <!-- ตัวถังหุ่นยนต์ -->
+  <link name="base_link">
+    <visual>
+      <!-- mesh จาก SolidWorks มี origin เยื้อง → เลื่อนให้กึ่งกลางล้ออยู่ที่ base_link -->
+      <origin xyz="${lulugang_sw_offset_x} ${lulugang_sw_offset_y} ${lulugang_sw_offset_z}" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="${lulugang_base_mesh}" scale="1 1 1"/>
+      </geometry>
+      <material name="grey">
+        <color rgba="0.75 0.75 0.75 1"/>
+      </material>
+    </visual>
+
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <!-- ใช้ box แทน mesh เพื่อ performance -->
+        <box size="0.325 0.210 0.110"/>
+      </geometry>
+    </collision>
+
+    <inertial>
+      <origin xyz="${lulugang_base_com_x} ${lulugang_base_com_y} ${lulugang_base_com_z}"
+              rpy="0 0 0"/>
+      <mass value="${lulugang_base_mass}"/>
+      <inertia
+        ixx="${lulugang_base_ixx}" ixy="${lulugang_base_ixy}" ixz="${lulugang_base_ixz}"
+        iyy="${lulugang_base_iyy}" iyz="${lulugang_base_iyz}"
+        izz="${lulugang_base_izz}"/>
+    </inertial>
+  </link>
+
+  <!-- ยึด base_footprint กับ base_link -->
+  <joint name="base_to_footprint" type="fixed">
+    <parent link="base_footprint"/>
+    <child link="base_link"/>
+    <origin xyz="0 0 ${lulugang_ground_clearance}" rpy="0 0 0"/>
+  </joint>
+
+
+  <!-- macro รับ: ชื่อล้อ, ตำแหน่ง, mesh, และทิศทาง mecanum roller -->
+  <xacro:macro name="lulugang_wheel"
+               params="side pos_x pos_y pos_z mesh_file fdir">
+
+    <link name="${side}_wheel_link">
+      <visual>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <geometry>
+          <mesh filename="${mesh_file}" scale="1 1 1"/>
+        </geometry>
+        <material name="blue">
+          <color rgba="0.79 0.82 0.93 1"/>
+        </material>
+      </visual>
+
+      <collision>
+        <!-- ล้อใช้ cylinder — axis ล้อวิ่งในแกน Y จึงหมุน pi/2 -->
+        <origin xyz="0 0 0" rpy="${pi/2} 0 0"/>
+        <geometry>
+          <cylinder radius="${lulugang_wheel_radius}"
+                    length="${lulugang_wheel_width}"/>
+        </geometry>
+      </collision>
+
+      <inertial>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <mass value="${lulugang_wheel_mass}"/>
+        <inertia
+          ixx="${lulugang_wheel_ixx}" ixy="${lulugang_wheel_ixy}" ixz="${lulugang_wheel_ixz}"
+          iyy="${lulugang_wheel_iyy}" iyz="${lulugang_wheel_iyz}"
+          izz="${lulugang_wheel_izz}"/>
+      </inertial>
+    </link>
+
+    <!-- friction สำหรับ mecanum roller direction ใน Gazebo -->
+    <gazebo reference="${side}_wheel_link">
+      <collision>
+        <surface>
+          <friction>
+            <ode>
+              <mu>1.5</mu>
+              <mu2>0.7</mu2>
+              <fdir1 gz:expressed_in="base_footprint">${fdir}</fdir1>
+            </ode>
+          </friction>
+        </surface>
+      </collision>
+    </gazebo>
+
+    <!-- joint หมุนได้รอบแกน Y -->
+    <joint name="${side}_wheel_joint" type="continuous">
+      <axis xyz="0 1 0"/>
+      <parent link="base_link"/>
+      <child link="${side}_wheel_link"/>
+      <origin xyz="${pos_x} ${pos_y} ${pos_z}" rpy="0 0 0"/>
+    </joint>
+
+  </xacro:macro>
+
+    <!--
+    fdir1 = ทิศทาง mecanum roller (expressed in base_footprint)
+    FL + RR = "1 -1 0"
+    FR + RL = "1  1 0"
+  -->
+  <xacro:lulugang_wheel side="front_left"
+    pos_x="${lulugang_fl_x}" pos_y="${lulugang_fl_y}" pos_z="${lulugang_fl_z}"
+    mesh_file="${lulugang_wheel_fl_mesh}"
+    fdir="1 -1 0"/>
+
+  <xacro:lulugang_wheel side="front_right"
+    pos_x="${lulugang_fr_x}" pos_y="${lulugang_fr_y}" pos_z="${lulugang_fr_z}"
+    mesh_file="${lulugang_wheel_fr_mesh}"
+    fdir="1 1 0"/>
+
+  <xacro:lulugang_wheel side="rear_left"
+    pos_x="${lulugang_bl_x}" pos_y="${lulugang_bl_y}" pos_z="${lulugang_bl_z}"
+    mesh_file="${lulugang_wheel_bl_mesh}"
+    fdir="1 1 0"/>
+
+  <xacro:lulugang_wheel side="rear_right"
+    pos_x="${lulugang_br_x}" pos_y="${lulugang_br_y}" pos_z="${lulugang_br_z}"
+    mesh_file="${lulugang_wheel_br_mesh}"
+    fdir="1 -1 0"/>
+
+  <link name="lidar_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="${lulugang_lidar_mesh}" scale="1 1 1"/>
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <origin xyz="0 0 -0.0151" rpy="0 0 0"/>  <!-- ตำแหน่งเดิมเทียบกับตัว lidar -->
+      <geometry>
+        <cylinder radius="0.040" length="0.040"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <origin xyz="${lulugang_lidar_com_x} ${lulugang_lidar_com_y} ${lulugang_lidar_com_z}"
+              rpy="0 0 0"/>
+      <mass value="${lulugang_lidar_mass}"/>
+      <inertia
+        ixx="${lulugang_lidar_ixx}" ixy="${lulugang_lidar_ixy}" ixz="${lulugang_lidar_ixz}"
+        iyy="${lulugang_lidar_iyy}" iyz="${lulugang_lidar_iyz}"
+        izz="${lulugang_lidar_izz}"/>
+    </inertial>
+  </link>
+
+  <!-- ใช้ค่า xyz จาก SolidWorks ตรงๆ ห้ามเดาเอง -->
+  <joint name="lidar_to_base" type="fixed">
+    <parent link="base_link"/>
+    <child link="lidar_link"/>
+    <origin xyz="${lulugang_lidar_x} ${lulugang_lidar_y} ${lulugang_lidar_z}" rpy="0 0 0"/>  <!-- เดิม rpy="0 0 ${pi}" (กลับทิศ 2026-12-01) -->
+  </joint>
+
+  <!-- กล้อง Astra Pro (เพิ่ม 2026-12-03 จาก RDK.SLDASM) -->
+  <link name="camera_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="${lulugang_camera_mesh}" scale="1 1 1"/>
+      </geometry>
+      <material name="dark">
+        <color rgba="0.1 0.1 0.1 1"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="-0.029 0 -0.010" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.060 0.165 0.049"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <origin xyz="${lulugang_camera_com_x} ${lulugang_camera_com_y} ${lulugang_camera_com_z}" rpy="0 0 0"/>
+      <mass value="${lulugang_camera_mass}"/>
+      <inertia
+        ixx="${lulugang_camera_ixx}" ixy="${lulugang_camera_ixy}" ixz="${lulugang_camera_ixz}"
+        iyy="${lulugang_camera_iyy}" iyz="${lulugang_camera_iyz}"
+        izz="${lulugang_camera_izz}"/>
+    </inertial>
+  </link>
+
+  <joint name="camera_to_base" type="fixed">
+    <parent link="base_link"/>
+    <child link="camera_link"/>
+    <origin xyz="${lulugang_camera_x} ${lulugang_camera_y} ${lulugang_camera_z}" rpy="0 0 0"/>
+  </joint>
+
+  <!-- optical frame มาตรฐาน ROS (z ชี้หน้า, x ชี้ขวา, y ชี้ลง) สำหรับภาพ/point cloud -->
+  <link name="camera_optical_link"/>
+  <joint name="camera_optical_joint" type="fixed">
+    <parent link="camera_link"/>
+    <child link="camera_optical_link"/>
+    <origin xyz="0 0 0" rpy="${-pi/2} 0 ${-pi/2}"/>
+  </joint>
+
+
+  <!-- IMU -->
+  <xacro:imu/>
+
+  <!-- Laser (รับ pose จาก properties) -->
+  <xacro:generic_laser>
+    <xacro:insert_block name="laser_pose"/>
+  </xacro:generic_laser>
+
+  <!-- Mecanum wheel controller -->
+  <xacro:omni_drive_controller
+    wheel_separation="${lulugang_wheel_separation_lr}"
+    wheel_base="${lulugang_wheel_base}"
+    wheel_radius="${lulugang_wheel_radius}"/>
+
+</robot>

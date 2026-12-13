@@ -1,0 +1,11 @@
+lulugang_description — Copyright (c) 2026 Apiluck Noppkun, MIT License (see LICENSE).
+
+Exception: these five Gazebo/sensor macro files are adapted from linorobot2_description
+(https://github.com/linorobot/linorobot2, Copyright (c) Juan Miguel Jimeno) and remain under the
+Apache License 2.0 (see LICENSE-APACHE-2.0):
+  urdf/controllers/omni_drive.urdf.xacro
+  urdf/sensors/laser.urdf.xacro
+  urdf/sensors/generic_laser.urdf.xacro
+  urdf/sensors/imu.urdf.xacro
+  urdf/sensors/plugins.urdf.xacro
+Changes: renamed to lulugang, package paths, Thai comments, LULU mecanum parameters.

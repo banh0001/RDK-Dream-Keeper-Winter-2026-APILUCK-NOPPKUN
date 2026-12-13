@@ -1,0 +1,427 @@
+<sdf version='1.11'>
+  <model name='lulugang'>
+    <link name='base_footprint'>
+      <inertial>
+        <pose>0.02902296041474494 0.00045338872564425339 0.12651757796967389 0 0 0</pose>
+        <mass>3.7836991821165902</mass>
+        <inertia>
+          <ixx>0.016185861573302911</ixx>
+          <ixy>1.8490948990138521e-05</ixy>
+          <ixz>-0.0076753072997304238</ixz>
+          <iyy>0.027150549771619941</iyy>
+          <iyz>2.4927539149677459e-05</iyz>
+          <izz>0.020801371351246139</izz>
+        </inertia>
+      </inertial>
+      <collision name='base_footprint_fixed_joint_lump__base_link_collision'>
+        <pose>0 0 0.027 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.32500000000000001 0.20999999999999999 0.11</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name='base_footprint_fixed_joint_lump__laser_collision_1'>
+        <pose>0.083146605990347205 0.00022129092593096999 0.18165000000000101 0 0 3.1415926535897931</pose>
+        <geometry>
+          <cylinder>
+            <length>0.040000000000000001</length>
+            <radius>0.017500000000000002</radius>
+          </cylinder>
+        </geometry>
+        <surface>
+          <contact>
+            <ode/>
+          </contact>
+          <friction>
+            <ode/>
+          </friction>
+        </surface>
+      </collision>
+      <collision name='base_footprint_fixed_joint_lump__lidar_link_collision_2'>
+        <pose>0.083146605990347205 0.00022129092593096999 0.201650000000001 0 0 3.1415926535897931</pose>
+        <geometry>
+          <cylinder>
+            <length>0.040000000000000001</length>
+            <radius>0.040000000000000001</radius>
+          </cylinder>
+        </geometry>
+      </collision>
+      <visual name='base_footprint_fixed_joint_lump__base_link_visual'>
+        <pose>0 0 0.027 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <scale>1 1 1</scale>
+            <uri>model://lulugang_description/meshes/lulugang_base.STL</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <diffuse>0.9375 0.9375 0.9375 1</diffuse>
+          <ambient>0.9375 0.9375 0.9375 1</ambient>
+        </material>
+      </visual>
+      <visual name='base_footprint_fixed_joint_lump__lidar_link_visual_1'>
+        <pose>0.083146605990347205 0.00022129092593096999 0.201650000000001 0 0 3.1415926535897931</pose>
+        <geometry>
+          <mesh>
+            <scale>1 1 1</scale>
+            <uri>model://lulugang_description/meshes/lulugang_lidar_link.STL</uri>
+          </mesh>
+        </geometry>
+      </visual>
+      <sensor name='imu_sensor' type='imu'>
+        <topic>imu/data</topic>
+        <update_rate>50</update_rate>
+        <always_on>true</always_on>
+        <visualize>true</visualize>
+        <pose>0 0 0.027 0 0 0</pose>
+        <imu/>
+      </sensor>
+      <sensor name='lidar' type='lidar'>
+        <topic>scan</topic>
+        <update_rate>10</update_rate>
+        <always_on>true</always_on>
+        <visualize>true</visualize>
+        <lidar>
+          <scan>
+            <horizontal>
+              <samples>360</samples>
+              <resolution>1</resolution>
+              <min_angle>-3.1415999999999999</min_angle>
+              <max_angle>3.1415999999999999</max_angle>
+            </horizontal>
+            <vertical>
+              <samples>1</samples>
+              <resolution>1</resolution>
+              <min_angle>0</min_angle>
+              <max_angle>0</max_angle>
+            </vertical>
+          </scan>
+          <range>
+            <min>0.080000000000000002</min>
+            <max>12</max>
+            <resolution>0.01</resolution>
+          </range>
+        </lidar>
+        <pose>0.083146600000000001 0.00022129100000000001 0.20165 0 0 3.1415899999999999</pose>
+      </sensor>
+    </link>
+    <joint name='front_left_wheel_joint' type='revolute'>
+      <pose relative_to='base_footprint'>0.120000175456736 0.157476920296268 0.050999999999999601 0 0 0</pose>
+      <parent>base_footprint</parent>
+      <child>front_left_wheel_link</child>
+      <axis>
+        <xyz>0 1 0</xyz>
+        <limit>
+          <lower>-inf</lower>
+          <upper>inf</upper>
+        </limit>
+        <dynamics>
+          <spring_reference>0</spring_reference>
+          <spring_stiffness>0</spring_stiffness>
+        </dynamics>
+      </axis>
+    </joint>
+    <link name='front_left_wheel_link'>
+      <pose relative_to='front_left_wheel_joint'>0 0 0 0 0 0</pose>
+      <inertial>
+        <pose>0 0 0 0 0 0</pose>
+        <mass>0.28609208295810701</mass>
+        <inertia>
+          <ixx>8.5714571962574104e-05</ixx>
+          <ixy>1.32835211073944e-14</ixy>
+          <ixz>3.1397472872012299e-15</ixz>
+          <iyy>0.00010104258669664</iyy>
+          <iyz>-3.0443268955242202e-14</iyz>
+          <izz>8.5714571956407095e-05</izz>
+        </inertia>
+      </inertial>
+      <collision name='front_left_wheel_link_collision'>
+        <pose>0 0 0 1.5707963267948959 0 0</pose>
+        <geometry>
+          <cylinder>
+            <length>0.050000000000000003</length>
+            <radius>0.050000000000000003</radius>
+          </cylinder>
+        </geometry>
+        <surface>
+          <friction>
+            <ode>
+              <mu>1.5</mu>
+              <mu2>0.69999999999999996</mu2>
+              <fdir1 gz:expressed_in='base_footprint'>1 -1 0</fdir1>
+            </ode>
+          </friction>
+          <contact>
+            <ode/>
+          </contact>
+        </surface>
+      </collision>
+      <visual name='front_left_wheel_link_visual'>
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <scale>1 1 1</scale>
+            <uri>model://lulugang_description/meshes/lulugang_fl_link.STL</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <diffuse>0.987500012 1 1 1</diffuse>
+          <ambient>0.987500012 1 1 1</ambient>
+        </material>
+      </visual>
+    </link>
+    <joint name='front_right_wheel_joint' type='revolute'>
+      <pose relative_to='base_footprint'>0.120000175456738 -0.157476925857579 0.050999999999999497 0 0 0</pose>
+      <parent>base_footprint</parent>
+      <child>front_right_wheel_link</child>
+      <axis>
+        <xyz>0 1 0</xyz>
+        <limit>
+          <lower>-inf</lower>
+          <upper>inf</upper>
+        </limit>
+        <dynamics>
+          <spring_reference>0</spring_reference>
+          <spring_stiffness>0</spring_stiffness>
+        </dynamics>
+      </axis>
+    </joint>
+    <link name='front_right_wheel_link'>
+      <pose relative_to='front_right_wheel_joint'>0 0 0 0 0 0</pose>
+      <inertial>
+        <pose>0 0 0 0 0 0</pose>
+        <mass>0.28609208295810701</mass>
+        <inertia>
+          <ixx>8.5714571962574104e-05</ixx>
+          <ixy>1.32835211073944e-14</ixy>
+          <ixz>3.1397472872012299e-15</ixz>
+          <iyy>0.00010104258669664</iyy>
+          <iyz>-3.0443268955242202e-14</iyz>
+          <izz>8.5714571956407095e-05</izz>
+        </inertia>
+      </inertial>
+      <collision name='front_right_wheel_link_collision'>
+        <pose>0 0 0 1.5707963267948959 0 0</pose>
+        <geometry>
+          <cylinder>
+            <length>0.050000000000000003</length>
+            <radius>0.050000000000000003</radius>
+          </cylinder>
+        </geometry>
+        <surface>
+          <friction>
+            <ode>
+              <mu>1.5</mu>
+              <mu2>0.69999999999999996</mu2>
+              <fdir1 gz:expressed_in='base_footprint'>1 1 0</fdir1>
+            </ode>
+          </friction>
+          <contact>
+            <ode/>
+          </contact>
+        </surface>
+      </collision>
+      <visual name='front_right_wheel_link_visual'>
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <scale>1 1 1</scale>
+            <uri>model://lulugang_description/meshes/lulugang_fr_link.STL</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <diffuse>0.987500012 1 1 1</diffuse>
+          <ambient>0.987500012 1 1 1</ambient>
+        </material>
+      </visual>
+    </link>
+    <joint name='rear_left_wheel_joint' type='revolute'>
+      <pose relative_to='base_footprint'>-0.11999982454326399 0.157476920296268 0.050999999999999497 0 0 0</pose>
+      <parent>base_footprint</parent>
+      <child>rear_left_wheel_link</child>
+      <axis>
+        <xyz>0 1 0</xyz>
+        <limit>
+          <lower>-inf</lower>
+          <upper>inf</upper>
+        </limit>
+        <dynamics>
+          <spring_reference>0</spring_reference>
+          <spring_stiffness>0</spring_stiffness>
+        </dynamics>
+      </axis>
+    </joint>
+    <link name='rear_left_wheel_link'>
+      <pose relative_to='rear_left_wheel_joint'>0 0 0 0 0 0</pose>
+      <inertial>
+        <pose>0 0 0 0 0 0</pose>
+        <mass>0.28609208295810701</mass>
+        <inertia>
+          <ixx>8.5714571962574104e-05</ixx>
+          <ixy>1.32835211073944e-14</ixy>
+          <ixz>3.1397472872012299e-15</ixz>
+          <iyy>0.00010104258669664</iyy>
+          <iyz>-3.0443268955242202e-14</iyz>
+          <izz>8.5714571956407095e-05</izz>
+        </inertia>
+      </inertial>
+      <collision name='rear_left_wheel_link_collision'>
+        <pose>0 0 0 1.5707963267948959 0 0</pose>
+        <geometry>
+          <cylinder>
+            <length>0.050000000000000003</length>
+            <radius>0.050000000000000003</radius>
+          </cylinder>
+        </geometry>
+        <surface>
+          <friction>
+            <ode>
+              <mu>1.5</mu>
+              <mu2>0.69999999999999996</mu2>
+              <fdir1 gz:expressed_in='base_footprint'>1 1 0</fdir1>
+            </ode>
+          </friction>
+          <contact>
+            <ode/>
+          </contact>
+        </surface>
+      </collision>
+      <visual name='rear_left_wheel_link_visual'>
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <scale>1 1 1</scale>
+            <uri>model://lulugang_description/meshes/lulugang_bl_link.STL</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <diffuse>0.987500012 1 1 1</diffuse>
+          <ambient>0.987500012 1 1 1</ambient>
+        </material>
+      </visual>
+    </link>
+    <joint name='rear_right_wheel_joint' type='revolute'>
+      <pose relative_to='base_footprint'>-0.119999824543262 -0.157476925857579 0.0509999999999994 0 0 0</pose>
+      <parent>base_footprint</parent>
+      <child>rear_right_wheel_link</child>
+      <axis>
+        <xyz>0 1 0</xyz>
+        <limit>
+          <lower>-inf</lower>
+          <upper>inf</upper>
+        </limit>
+        <dynamics>
+          <spring_reference>0</spring_reference>
+          <spring_stiffness>0</spring_stiffness>
+        </dynamics>
+      </axis>
+    </joint>
+    <link name='rear_right_wheel_link'>
+      <pose relative_to='rear_right_wheel_joint'>0 0 0 0 0 0</pose>
+      <inertial>
+        <pose>0 0 0 0 0 0</pose>
+        <mass>0.28609208295810701</mass>
+        <inertia>
+          <ixx>8.5714571962574104e-05</ixx>
+          <ixy>1.32835211073944e-14</ixy>
+          <ixz>3.1397472872012299e-15</ixz>
+          <iyy>0.00010104258669664</iyy>
+          <iyz>-3.0443268955242202e-14</iyz>
+          <izz>8.5714571956407095e-05</izz>
+        </inertia>
+      </inertial>
+      <collision name='rear_right_wheel_link_collision'>
+        <pose>0 0 0 1.5707963267948959 0 0</pose>
+        <geometry>
+          <cylinder>
+            <length>0.050000000000000003</length>
+            <radius>0.050000000000000003</radius>
+          </cylinder>
+        </geometry>
+        <surface>
+          <friction>
+            <ode>
+              <mu>1.5</mu>
+              <mu2>0.69999999999999996</mu2>
+              <fdir1 gz:expressed_in='base_footprint'>1 -1 0</fdir1>
+            </ode>
+          </friction>
+          <contact>
+            <ode/>
+          </contact>
+        </surface>
+      </collision>
+      <visual name='rear_right_wheel_link_visual'>
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <scale>1 1 1</scale>
+            <uri>model://lulugang_description/meshes/lulugang_br_link.STL</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <diffuse>0.987500012 1 1 1</diffuse>
+          <ambient>0.987500012 1 1 1</ambient>
+        </material>
+      </visual>
+    </link>
+    <plugin name='gz::sim::systems::Sensors' filename='gz-sim-sensors-system'>
+      <render_engine>ogre2</render_engine>
+    </plugin>
+    <plugin name='gz::sim::systems::Imu' filename='gz-sim-imu-system'/>
+    <plugin name='gz::sim::systems::MecanumDrive' filename='gz-sim-mecanum-drive-system'>
+      <topic>cmd_vel</topic>
+      <child_frame_id>base_footprint</child_frame_id>
+      <odom_topic>odom/unfiltered</odom_topic>
+      <front_left_joint>front_left_wheel_joint</front_left_joint>
+      <front_right_joint>front_right_wheel_joint</front_right_joint>
+      <back_left_joint>rear_left_wheel_joint</back_left_joint>
+      <back_right_joint>rear_right_wheel_joint</back_right_joint>
+      <wheel_separation>0.31495384615384703</wheel_separation>
+      <wheelbase>0.24</wheelbase>
+      <wheel_radius>0.05</wheel_radius>
+      <odom_publish_frequency>50</odom_publish_frequency>
+    </plugin>
+    <plugin name='gz::sim::systems::OdometryPublisher' filename='gz-sim-odometry-publisher-system'>
+      <odom_topic>odom/unfiltered</odom_topic>
+      <robot_base_frame>base_footprint</robot_base_frame>
+      <publish_tf>true</publish_tf>
+      <odom_publish_frequency>50</odom_publish_frequency>
+      <xyz_offset>0 0 0</xyz_offset>
+      <rpy_offset>0 0 0</rpy_offset>
+    </plugin>
+    <plugin name='gz::sim::systems::JointStatePublisher' filename='gz-sim-joint-state-publisher-system'>
+      <topic>joint_states</topic>
+      <update_rate>100</update_rate>
+      <joint_name>front_left_wheel_joint</joint_name>
+      <joint_name>front_right_wheel_joint</joint_name>
+      <joint_name>rear_left_wheel_joint</joint_name>
+      <joint_name>rear_right_wheel_joint</joint_name>
+    </plugin>
+    <frame name='imu_to_base_link' attached_to='base_link'>
+      <pose>0 0 0 0 0 0</pose>
+    </frame>
+    <frame name='imu_link' attached_to='imu_to_base_link'>
+      <pose>0 0 0 0 0 0</pose>
+    </frame>
+    <frame name='laser_to_base_link' attached_to='base_link'>
+      <pose>0.083146605990347205 0.00022129092593096999 0.174650000000001 0 0 3.1415926535897931</pose>
+    </frame>
+    <frame name='laser' attached_to='laser_to_base_link'>
+      <pose>0 0 0 0 0 0</pose>
+    </frame>
+    <frame name='lidar_to_base' attached_to='base_link'>
+      <pose>0.083146605990347205 0.00022129092593096999 0.174650000000001 0 0 3.1415926535897931</pose>
+    </frame>
+    <frame name='lidar_link' attached_to='lidar_to_base'>
+      <pose>0 0 0 0 0 0</pose>
+    </frame>
+    <frame name='base_to_footprint' attached_to='base_footprint'>
+      <pose>0 0 0.027 0 0 0</pose>
+    </frame>
+    <frame name='base_link' attached_to='base_to_footprint'>
+      <pose>0 0 0 0 0 0</pose>
+    </frame>
+  </model>
+</sdf>

@@ -1,0 +1,49 @@
+ekf_filter_node:
+    ros__parameters:
+
+        # EKF จะ publish /odom ที่ความถี่ 50Hz
+        frequency: 30.0
+
+        # หุ่นยนต์วิ่งบนพื้นราบ → ตัด z, roll, pitch ทิ้ง
+        two_d_mode: true
+
+        # publish transform: odom → base_footprint
+        publish_tf: true
+
+        # ชื่อ frame ต้องตรงกับ URDF
+        map_frame:       map
+        odom_frame:      odom
+        base_link_frame: base_footprint
+        world_frame:     odom
+
+        # ===== Sensor 1: Wheel Odometry =====
+        odom0: odom/unfiltered
+
+        # layout ของ matrix (15 ค่า):
+        # x,    y,     z,
+        # roll, pitch, yaw,
+        # vx,   vy,    vz,
+        # vroll,vpitch,vyaw,
+        # ax,   ay,    az
+
+        odom0_config: [false, false, false,   # position → ไม่ใช้ (มี drift)
+                       false, false, false,   # orientation → ไม่ใช้
+                       true,  true,  false,   # vx, vy → ใช้! (mecanum เคลื่อน sideways ได้)
+                       false, false, true,    # vyaw → ใช้ (yaw rate จากล้อ)
+                       false, false, false]   # acceleration → ไม่ใช้
+
+        # ===== Sensor 2: IMU =====
+        imu0: imu/data
+
+        imu0_config: [false, false, false,   # position → IMU ไม่รู้ตำแหน่ง
+                      false, false, false,   # orientation → ไม่ใช้ absolute (มี drift)
+                      false, false, false,   # velocity linear → ไม่ใช้
+                      false, false, true,    # vyaw → ใช้! (gyro วัด yaw rate ได้ดี)
+                      false, false, false]   # acceleration → ไม่ใช้
+
+        # ให้ EKF คำนวณ derivative แทนที่จะเชื่อ absolute value
+        # ช่วยลด drift จาก bias ของ IMU
+        imu0_differential: true
+
+        # หัก gravity 9.81 m/s² ออกจาก accelerometer
+        imu0_remove_gravitational_acceleration: true

@@ -1,0 +1,4 @@
+# LULU robot: both ESP32 and RPLidar use CP2102 with the same serial (0001),
+# so name them by physical USB port. Do NOT swap the USB cables between ports.
+SUBSYSTEM=="tty", ENV{ID_PATH}=="platform-xhci-hcd.2.auto-usb-0:1.2:1.0", SYMLINK+="lulu_base", MODE="0666"
+SUBSYSTEM=="tty", ENV{ID_PATH}=="platform-xhci-hcd.2.auto-usb-0:1.4:1.0", SYMLINK+="lulu_lidar", MODE="0666"

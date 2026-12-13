@@ -1,0 +1,13 @@
+<!-- Adapted from linorobot2_description (https://github.com/linorobot/linorobot2),
+     Copyright (c) Juan Miguel Jimeno. Modifications (c) 2026 Apiluck Noppkun.
+     SPDX-License-Identifier: Apache-2.0 (see ../../LICENSE-APACHE-2.0) -->
+<robot xmlns:xacro="http://ros.org/wiki/xacro">
+  <gazebo>
+    <plugin
+      filename="gz-sim-sensors-system"
+      name="gz::sim::systems::Sensors">
+      <!-- render_engine ที่ใช้แสดงผล sensor ใน Gazebo -->
+      <render_engine>ogre2</render_engine>
+    </plugin>
+  </gazebo>
+</robot>

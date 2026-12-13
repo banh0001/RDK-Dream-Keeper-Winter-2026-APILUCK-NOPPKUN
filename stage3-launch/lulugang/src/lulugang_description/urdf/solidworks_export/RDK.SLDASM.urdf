@@ -1,0 +1,418 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- This URDF was automatically created by SolidWorks to URDF Exporter! Originally created by Stephen Brawner (brawner@gmail.com) 
+     Commit Version: 1.6.0-4-g7f85cfe  Build Version: 1.6.7995.38578
+     For more information, please see http://wiki.ros.org/sw_urdf_exporter -->
+<robot
+  name="RDK.SLDASM">
+  <link
+    name="base_link">
+    <inertial>
+      <origin
+        xyz="-0.0423571328020546 0.0514435384736216 0.0279465275127886"
+        rpy="0 0 0" />
+      <mass
+        value="2.35659889960311" />
+      <inertia
+        ixx="0.00478744271765161"
+        ixy="9.88560279703627E-08"
+        ixz="-3.09251808082693E-06"
+        iyy="0.0143794414595506"
+        iyz="1.24646077889829E-06"
+        izz="0.0101384654680895" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://RDK.SLDASM/meshes/base_link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.792156862745098 0.819607843137255 0.933333333333333 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://RDK.SLDASM/meshes/base_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <link
+    name="front_left_wheel_link">
+    <inertial>
+      <origin
+        xyz="8.13499823060226E-11 -0.00397924523135465 3.34742077806593E-10"
+        rpy="0 0 0" />
+      <mass
+        value="0.286091987354937" />
+      <inertia
+        ixx="8.57130847496683E-05"
+        ixy="-1.17015009681054E-12"
+        ixz="1.77298651661187E-15"
+        iyy="0.000101028134933561"
+        iyz="2.98619072221224E-13"
+        izz="8.57130847489779E-05" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://RDK.SLDASM/meshes/front_left_wheel_link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.752941176470588 0.752941176470588 0.752941176470588 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://RDK.SLDASM/meshes/front_left_wheel_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="front_left_wheel_joint"
+    type="continuous">
+    <origin
+      xyz="0.0778402918468189 0.128994733602805 0.0173224587404097"
+      rpy="0 0 0" />
+    <parent
+      link="base_link" />
+    <child
+      link="front_left_wheel_link" />
+    <axis
+      xyz="0 -1 0" />
+  </joint>
+  <link
+    name="front_right_wheel_link">
+    <inertial>
+      <origin
+        xyz="-7.45815076363954E-11 0.00408227591251681 -2.77859218272836E-10"
+        rpy="0 0 0" />
+      <mass
+        value="0.286092082958107" />
+      <inertia
+        ixx="8.57145719625741E-05"
+        ixy="1.32835217168197E-14"
+        ixz="3.13974794455132E-15"
+        iyy="0.00010104258669664"
+        iyz="-3.04432693323331E-14"
+        izz="8.57145719564071E-05" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://RDK.SLDASM/meshes/front_right_wheel_link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.752941176470588 0.752941176470588 0.752941176470588 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://RDK.SLDASM/meshes/front_right_wheel_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="front_right_wheel_joint"
+    type="continuous">
+    <origin
+      xyz="0.0778402918468214 -0.185959112551042 0.0173224587404107"
+      rpy="0 0 0" />
+    <parent
+      link="base_link" />
+    <child
+      link="front_right_wheel_link" />
+    <axis
+      xyz="0 -1 0" />
+  </joint>
+  <link
+    name="rear_left_wheel_link">
+    <inertial>
+      <origin
+        xyz="8.13500933283251E-11 -0.00397924523135459 3.34742029234336E-10"
+        rpy="0 0 0" />
+      <mass
+        value="0.286091987354936" />
+      <inertia
+        ixx="8.57130847495966E-05"
+        ixy="-1.170150660637E-12"
+        ixz="1.77531888552504E-15"
+        iyy="0.000101028134933479"
+        iyz="2.98646225686138E-13"
+        izz="8.57130847489118E-05" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://RDK.SLDASM/meshes/rear_left_wheel_link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.752941176470588 0.752941176470588 0.752941176470588 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://RDK.SLDASM/meshes/rear_left_wheel_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="rear_left_wheel_joint"
+    type="continuous">
+    <origin
+      xyz="-0.162159708153181 0.128994733602805 0.0173224587404096"
+      rpy="0 0 0" />
+    <parent
+      link="base_link" />
+    <child
+      link="rear_left_wheel_link" />
+    <axis
+      xyz="0 -1 0" />
+  </joint>
+  <link
+    name="rear_right_wheel_link">
+    <inertial>
+      <origin
+        xyz="-1.50154444433781E-10 0.00408227591250934 2.43590772552871E-10"
+        rpy="0 0 0" />
+      <mass
+        value="0.286092082957795" />
+      <inertia
+        ixx="8.57145719562074E-05"
+        ixy="-3.65908975598694E-14"
+        ixz="1.81212656518552E-15"
+        iyy="0.000101042586697087"
+        iyz="1.09418737194795E-14"
+        izz="8.57145719632175E-05" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://RDK.SLDASM/meshes/rear_right_wheel_link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.752941176470588 0.752941176470588 0.752941176470588 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://RDK.SLDASM/meshes/rear_right_wheel_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="rear_right_wheel_joint"
+    type="continuous">
+    <origin
+      xyz="-0.162159708153179 -0.185959112551042 0.0173224587404106"
+      rpy="0 0 0" />
+    <parent
+      link="base_link" />
+    <child
+      link="rear_right_wheel_link" />
+    <axis
+      xyz="0 -1 0" />
+  </joint>
+  <link
+    name="imu_link">
+    <inertial>
+      <origin
+        xyz="6.93889390390723E-18 1.38777878078145E-17 -0.00200000000000001"
+        rpy="0 0 0" />
+      <mass
+        value="0.0012" />
+      <inertia
+        ixx="4.15999999999998E-08"
+        ixy="3.35991853326573E-24"
+        ixz="-1.42962532590439E-36"
+        iyy="2.40999999999999E-08"
+        iyz="-1.34900064024128E-22"
+        izz="6.24999999999997E-08" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://RDK.SLDASM/meshes/imu_link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="1 0 0 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://RDK.SLDASM/meshes/imu_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="imu_joint"
+    type="fixed">
+    <origin
+      xyz="-0.0458266278057883 -0.0263930004471278 0.0573224587404106"
+      rpy="0 0 0" />
+    <parent
+      link="base_link" />
+    <child
+      link="imu_link" />
+    <axis
+      xyz="0 0 0" />
+  </joint>
+  <link
+    name="lidar_link">
+    <inertial>
+      <origin
+        xyz="0.00676653011666368 -0.000207827566854571 -0.0224318722671591"
+        rpy="0 0 0" />
+      <mass
+        value="1.33076913637071" />
+      <inertia
+        ixx="0.00061491794045409"
+        ixy="-8.01984318975789E-07"
+        ixz="0.00015824302591117"
+        iyy="0.000960697335617222"
+        iyz="-3.09162986587622E-06"
+        izz="0.00109815200027136" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://RDK.SLDASM/meshes/lidar_link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.792156862745098 0.819607843137255 0.933333333333333 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://RDK.SLDASM/meshes/lidar_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="lidar_joint"
+    type="fixed">
+    <origin
+      xyz="0.0409867223804283 -0.0281449943117638 0.183022458740411"
+      rpy="0 0 0" />
+    <parent
+      link="base_link" />
+    <child
+      link="lidar_link" />
+    <axis
+      xyz="0 0 0" />
+  </joint>
+  <link
+    name="camera_link">
+    <inertial>
+      <origin
+        xyz="-0.0210046252214287 0.000641955979965143 -0.00470046738272059"
+        rpy="0 0 0" />
+      <mass
+        value="0.220446943090231" />
+      <inertia
+        ixx="0.000406101933176133"
+        ixy="4.49940272056292E-08"
+        ixz="1.58793361978853E-07"
+        iyy="4.67237501638567E-05"
+        iyz="2.02405869261048E-09"
+        izz="0.00042522848325193" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://RDK.SLDASM/meshes/camera_link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.101960784313725 0.101960784313725 0.101960784313725 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://RDK.SLDASM/meshes/camera_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="camera_joint"
+    type="fixed">
+    <origin
+      xyz="0.187140291846823 -0.0290750412507331 0.133028594467249"
+      rpy="0 0 0" />
+    <parent
+      link="base_link" />
+    <child
+      link="camera_link" />
+    <axis
+      xyz="0 0 0" />
+  </joint>
+</robot>
