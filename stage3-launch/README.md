@@ -13,6 +13,10 @@ YOLO11n runs on the **RDK X5 BPU** at **18.9 FPS** on the live camera, which is 
 
 Architecture as built: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
+**Videos:**
+- Robot demo (7:59): https://youtu.be/MUv2hgpNYK8
+- YOLO11n on the BPU vs the CPU, on the same board (2 min): https://www.youtube.com/watch?v=uJ1b2kp6LsA
+
 ## Contents
 
 | Folder | Where it runs | Install it to | What it is |

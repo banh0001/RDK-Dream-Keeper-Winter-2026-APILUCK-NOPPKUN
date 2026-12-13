@@ -84,10 +84,10 @@ This needs no manual place marking, so it is more natural for users than named p
 | Item | Location |
 |---|---|
 | Raw BPU benchmark | [evidence/bpu_perf.md](../evidence/bpu_perf.md) |
-| Demo video | *(link added at submission)* |
-| E-stop clips (button and voice) | *(link added at submission)* |
+| Demo video (7:59) | https://youtu.be/MUv2hgpNYK8 |
+| E-stop | Hardware E-stop at 5:12 in the [demo video](https://youtu.be/MUv2hgpNYK8?t=312). The web ■ button and the spoken stop were tested on the robot but are not in the video. |
 | `yolo_compare` screenshots and CSV | [evidence/yolo_compare/](../evidence/yolo_compare/): `ab_table.png`, `side_by_side.png`, `summary.png`, `bench_run{1,2}_2026-12-08.csv` |
-| `yolo_compare` video (2 min, EN/TH subtitles) | *(link added at submission)* |
+| `yolo_compare` video (2 min, EN/TH subtitles) | https://www.youtube.com/watch?v=uJ1b2kp6LsA |
 
 ## 4. Test details
 
